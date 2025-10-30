@@ -1,4 +1,4 @@
-import os, sys, subprocess
+import os
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -12,17 +12,17 @@ from PySide6.QtWidgets import (
     QStyle,
 )
 from PySide6.QtCore import Qt
+from .utils import open_file
+from .actions import FileActions
 
 
 class FileManagerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Dual Pane File Manager")
-        self.resize(1200, 600)
+        self.resize(1200, 700)
 
-        style = self.style()  # access to standard system icons
-
-        # --- Default start folder: user's home directory ---
+        style = self.style()
         self.start_dir = os.path.expanduser("~")
 
         # --- Left pane ---
@@ -54,14 +54,17 @@ class FileManagerWindow(QMainWindow):
         self.left_history = [self.start_dir]
         self.left_history_index = 0
 
-        left_nav_layout = QHBoxLayout()
-        left_nav_layout.addWidget(self.left_up_btn)
-        left_nav_layout.addWidget(self.left_back_btn)
-        left_nav_layout.addWidget(self.left_forward_btn)
-        left_nav_layout.addWidget(self.left_pathbar)
+        left_nav = QHBoxLayout()
+        for w in (
+            self.left_up_btn,
+            self.left_back_btn,
+            self.left_forward_btn,
+            self.left_pathbar,
+        ):
+            left_nav.addWidget(w)
 
         left_layout = QVBoxLayout()
-        left_layout.addLayout(left_nav_layout)
+        left_layout.addLayout(left_nav)
         left_layout.addWidget(self.left_view)
 
         left_widget = QWidget()
@@ -96,14 +99,17 @@ class FileManagerWindow(QMainWindow):
         self.right_history = [self.start_dir]
         self.right_history_index = 0
 
-        right_nav_layout = QHBoxLayout()
-        right_nav_layout.addWidget(self.right_up_btn)
-        right_nav_layout.addWidget(self.right_back_btn)
-        right_nav_layout.addWidget(self.right_forward_btn)
-        right_nav_layout.addWidget(self.right_pathbar)
+        right_nav = QHBoxLayout()
+        for w in (
+            self.right_up_btn,
+            self.right_back_btn,
+            self.right_forward_btn,
+            self.right_pathbar,
+        ):
+            right_nav.addWidget(w)
 
         right_layout = QVBoxLayout()
-        right_layout.addLayout(right_nav_layout)
+        right_layout.addLayout(right_nav)
         right_layout.addWidget(self.right_view)
 
         right_widget = QWidget()
@@ -113,20 +119,48 @@ class FileManagerWindow(QMainWindow):
         splitter = QSplitter(Qt.Horizontal)
         splitter.addWidget(left_widget)
         splitter.addWidget(right_widget)
-        self.setCentralWidget(splitter)
+
+        # --- Bottom command bar ---
+        self.actions = FileActions(self)
+        bottom_layout = QHBoxLayout()
+
+        self.rename_btn = QPushButton("Rename")
+        self.copy_btn = QPushButton("Copy")
+        self.move_btn = QPushButton("Move")
+        self.mkdir_btn = QPushButton("New Dir")
+        self.term_btn = QPushButton("Terminal")
+
+        for btn in (
+            self.rename_btn,
+            self.copy_btn,
+            self.move_btn,
+            self.mkdir_btn,
+            self.term_btn,
+        ):
+            bottom_layout.addWidget(btn)
+
+        bottom_widget = QWidget()
+        bottom_widget.setLayout(bottom_layout)
+
+        # --- Main layout ---
+        main_layout = QVBoxLayout()
+        main_layout.addWidget(splitter)
+        main_layout.addWidget(bottom_widget)
+
+        container = QWidget()
+        container.setLayout(main_layout)
+        self.setCentralWidget(container)
 
         # Initialize both panes
         self.set_left_root(self.start_dir, add_history=False)
         self.set_right_root(self.start_dir, add_history=False)
 
-    # --- Cross-platform file opener ---
-    def open_file(self, path):
-        if sys.platform.startswith("win"):
-            os.startfile(path)
-        elif sys.platform.startswith("darwin"):  # macOS
-            subprocess.run(["open", path])
-        else:  # Linux and others
-            subprocess.run(["xdg-open", path])
+        # Connect bottom bar actions
+        self.rename_btn.clicked.connect(self.actions.rename_item)
+        self.copy_btn.clicked.connect(self.actions.copy_item)
+        self.move_btn.clicked.connect(self.actions.move_item)
+        self.mkdir_btn.clicked.connect(self.actions.create_directory)
+        self.term_btn.clicked.connect(self.actions.launch_terminal)
 
     # --- Navigation helpers ---
     def set_left_root(self, path, add_history=True):
@@ -160,14 +194,14 @@ class FileManagerWindow(QMainWindow):
         if os.path.isdir(path):
             self.set_left_root(path)
         else:
-            self.open_file(path)
+            open_file(path)
 
     def on_right_double_click(self, index):
         path = self.right_model.filePath(index)
         if os.path.isdir(path):
             self.set_right_root(path)
         else:
-            self.open_file(path)
+            open_file(path)
 
     # --- Up/Back/Forward buttons ---
     def on_left_up(self):
