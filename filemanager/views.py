@@ -37,15 +37,10 @@ class FileManagerWindow(QMainWindow):
 
         self.left_up_btn = QPushButton()
         self.left_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
-        self.left_up_btn.setToolTip("Go up one directory")
-
         self.left_back_btn = QPushButton()
         self.left_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
-        self.left_back_btn.setToolTip("Go back to previous folder")
-
         self.left_forward_btn = QPushButton()
         self.left_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
-        self.left_forward_btn.setToolTip("Go forward to next folder")
 
         self.left_up_btn.clicked.connect(self.on_left_up)
         self.left_back_btn.clicked.connect(self.on_left_back)
@@ -82,15 +77,10 @@ class FileManagerWindow(QMainWindow):
 
         self.right_up_btn = QPushButton()
         self.right_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
-        self.right_up_btn.setToolTip("Go up one directory")
-
         self.right_back_btn = QPushButton()
         self.right_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
-        self.right_back_btn.setToolTip("Go back to previous folder")
-
         self.right_forward_btn = QPushButton()
         self.right_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
-        self.right_forward_btn.setToolTip("Go forward to next folder")
 
         self.right_up_btn.clicked.connect(self.on_right_up)
         self.right_back_btn.clicked.connect(self.on_right_back)
@@ -122,7 +112,11 @@ class FileManagerWindow(QMainWindow):
 
         # --- Bottom command bar ---
         self.actions = FileActions(self)
-        bottom_layout = QHBoxLayout()
+
+        buttons_layout = QHBoxLayout()
+        # Add top margin so the line doesn't touch the buttons
+        buttons_layout.setContentsMargins(0, 8, 0, 0)
+        buttons_layout.setSpacing(12)
 
         self.rename_btn = QPushButton("Rename")
         self.copy_btn = QPushButton("Copy")
@@ -130,6 +124,19 @@ class FileManagerWindow(QMainWindow):
         self.mkdir_btn = QPushButton("New Dir")
         self.term_btn = QPushButton("Terminal")
 
+        button_style = """
+        QPushButton {
+            background-color: #2d89ef;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 8px 16px;
+            border-radius: 4px;
+        }
+        QPushButton:hover {
+            background-color: #1e5cb3;
+        }
+        """
         for btn in (
             self.rename_btn,
             self.copy_btn,
@@ -137,15 +144,35 @@ class FileManagerWindow(QMainWindow):
             self.mkdir_btn,
             self.term_btn,
         ):
-            bottom_layout.addWidget(btn)
+            btn.setStyleSheet(button_style)
+            from PySide6.QtWidgets import QSizePolicy
+
+            btn.setMinimumHeight(40)
+            btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+            buttons_layout.addWidget(btn)
+
+        # Widget that holds the buttons and has only a top border (the line)
+        buttons_widget = QWidget()
+        buttons_widget.setLayout(buttons_layout)
+        buttons_widget.setStyleSheet("border-top: 2px solid #cccccc;")
+
+        # Outer layout centers the buttons_widget
+        bottom_layout = QHBoxLayout()
+        bottom_layout.setContentsMargins(0, 6, 0, 6)
+        bottom_layout.addStretch(1)
+        bottom_layout.addWidget(buttons_widget)
+        bottom_layout.addStretch(1)
 
         bottom_widget = QWidget()
         bottom_widget.setLayout(bottom_layout)
 
         # --- Main layout ---
         main_layout = QVBoxLayout()
-        main_layout.addWidget(splitter)
-        main_layout.addWidget(bottom_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
+
+        main_layout.addWidget(splitter, stretch=1)
+        main_layout.addWidget(bottom_widget, stretch=0)
 
         container = QWidget()
         container.setLayout(main_layout)
