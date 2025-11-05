@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QFileSystemModel,
     QPushButton,
     QStyle,
+    QSizePolicy,
 )
 from PySide6.QtCore import Qt
 from .utils import open_file
@@ -114,8 +115,9 @@ class FileManagerWindow(QMainWindow):
         self.actions = FileActions(self)
 
         buttons_layout = QHBoxLayout()
-        # Add top margin so the line doesn't touch the buttons
-        buttons_layout.setContentsMargins(0, 8, 0, 0)
+        buttons_layout.setContentsMargins(
+            0, 8, 0, 0
+        )  # spacing between line and buttons
         buttons_layout.setSpacing(12)
 
         self.rename_btn = QPushButton("Rename")
@@ -145,8 +147,6 @@ class FileManagerWindow(QMainWindow):
             self.term_btn,
         ):
             btn.setStyleSheet(button_style)
-            from PySide6.QtWidgets import QSizePolicy
-
             btn.setMinimumHeight(40)
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
             buttons_layout.addWidget(btn)
@@ -155,24 +155,23 @@ class FileManagerWindow(QMainWindow):
         buttons_widget = QWidget()
         buttons_widget.setLayout(buttons_layout)
         buttons_widget.setStyleSheet("border-top: 2px solid #cccccc;")
+        buttons_widget.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
 
-        # Outer layout centers the buttons_widget
-        bottom_layout = QHBoxLayout()
-        bottom_layout.setContentsMargins(0, 6, 0, 6)
-        bottom_layout.addStretch(1)
-        bottom_layout.addWidget(buttons_widget)
-        bottom_layout.addStretch(1)
+        # --- Group splitter + bottom bar together ---
+        center_layout = QVBoxLayout()
+        center_layout.setContentsMargins(0, 0, 0, 0)
+        center_layout.setSpacing(0)
+        center_layout.addWidget(splitter, stretch=1)
+        center_layout.addWidget(buttons_widget, stretch=0)
 
-        bottom_widget = QWidget()
-        bottom_widget.setLayout(bottom_layout)
+        center_widget = QWidget()
+        center_widget.setLayout(center_layout)
 
         # --- Main layout ---
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
-
-        main_layout.addWidget(splitter, stretch=1)
-        main_layout.addWidget(bottom_widget, stretch=0)
+        main_layout.addWidget(center_widget)
 
         container = QWidget()
         container.setLayout(main_layout)
