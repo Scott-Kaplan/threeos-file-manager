@@ -1,8 +1,16 @@
 import os
 from PySide6.QtWidgets import (
-    QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLineEdit, QListView, QSplitter, QFileSystemModel,
-    QPushButton, QStyle, QSizePolicy
+    QMainWindow,
+    QWidget,
+    QVBoxLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QListView,
+    QSplitter,
+    QFileSystemModel,
+    QPushButton,
+    QStyle,
+    QSizePolicy,
 )
 from PySide6.QtCore import Qt
 from .utils import open_file
@@ -43,7 +51,12 @@ class FileManagerWindow(QMainWindow):
         self.left_history_index = 0
 
         left_nav = QHBoxLayout()
-        for w in (self.left_up_btn, self.left_back_btn, self.left_forward_btn, self.left_pathbar):
+        for w in (
+            self.left_up_btn,
+            self.left_back_btn,
+            self.left_forward_btn,
+            self.left_pathbar,
+        ):
             left_nav.addWidget(w)
 
         left_layout = QVBoxLayout()
@@ -78,7 +91,12 @@ class FileManagerWindow(QMainWindow):
         self.right_history_index = 0
 
         right_nav = QHBoxLayout()
-        for w in (self.right_up_btn, self.right_back_btn, self.right_forward_btn, self.right_pathbar):
+        for w in (
+            self.right_up_btn,
+            self.right_back_btn,
+            self.right_forward_btn,
+            self.right_pathbar,
+        ):
             right_nav.addWidget(w)
 
         right_layout = QVBoxLayout()
@@ -92,6 +110,7 @@ class FileManagerWindow(QMainWindow):
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.addWidget(left_widget)
         self.splitter.addWidget(right_widget)
+        self.splitter.setStyleSheet("border: 1px solid #cccccc;")
 
         # --- Bottom command bar ---
         self.actions = FileActions(self)
@@ -119,7 +138,13 @@ class FileManagerWindow(QMainWindow):
             background-color: #1e5cb3;
         }
         """
-        for btn in (self.rename_btn, self.copy_btn, self.move_btn, self.mkdir_btn, self.term_btn):
+        for btn in (
+            self.rename_btn,
+            self.copy_btn,
+            self.move_btn,
+            self.mkdir_btn,
+            self.term_btn,
+        ):
             btn.setStyleSheet(button_style)
             btn.setMinimumHeight(40)
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -127,15 +152,22 @@ class FileManagerWindow(QMainWindow):
 
         self.buttons_widget = QWidget()
         self.buttons_widget.setLayout(self.buttons_layout)
-        self.buttons_widget.setStyleSheet("border-top: 2px solid #cccccc;")
+        # self.buttons_widget.setStyleSheet("border-top: 2px solid #cccccc;")
+        self.buttons_widget.setStyleSheet("")
+
         self.buttons_widget.setFixedHeight(60)
 
-        # --- Content container with margins ---
+        # --- Content container with margins (layout-based approach, no manual geometry) ---
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        content_layout.setContentsMargins(16, 12, 16, 0)  # left, top, right, bottom
-        content_layout.setSpacing(0)
+        # tweak margins as needed; set visibly larger margins while debugging
+        content_layout.setContentsMargins(50, 20, 50, 20)  # left, top, right, bottom
+        content_layout.setSpacing(8)
         content_layout.addWidget(self.splitter, stretch=1)
+        # Put the button bar into the same layout so Qt keeps them aligned
+        content_layout.addWidget(self.buttons_widget, stretch=0)
+        # visual cue while debugging; remove or change to match your app style
+        content.setStyleSheet("background-color: #f8f8f8;")
 
         # --- Main layout ---
         main_layout = QVBoxLayout()
@@ -146,9 +178,6 @@ class FileManagerWindow(QMainWindow):
         container = QWidget()
         container.setLayout(main_layout)
         self.setCentralWidget(container)
-
-        # Bottom bar as child of content (not in any layout)
-        self.buttons_widget.setParent(content)
 
         # Initialize both panes
         self.set_left_root(self.start_dir, add_history=False)
@@ -161,39 +190,13 @@ class FileManagerWindow(QMainWindow):
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.term_btn.clicked.connect(self.actions.launch_terminal)
 
-        # Debug log at init
-        self._debug_dump("init")
-
-    # --- Debug helper ---
-    def _debug_dump(self, tag):
-        content = self.centralWidget().layout().itemAt(0).widget()
-        print(
-            f"[{tag}] content={content.geometry()} "
-            f"[{tag}] splitter={self.splitter.geometry()} "
-            f"buttons={self.buttons_widget.geometry()}"
-        )
-
-    # --- Auto-align bottom bar with content margins ---
-
-    def resizeEvent(self, event):
-        super().resizeEvent(event)
-        splitter_geom = self.splitter.geometry()
-        # Position relative to content, since buttons are children of content
-        self.buttons_widget.setGeometry(
-            splitter_geom.x(),
-            splitter_geom.bottom() + 1,
-            splitter_geom.width(),
-            self.buttons_widget.height()
-        )
-        self._debug_dump("resize")
-
     # --- Navigation helpers ---
     def set_left_root(self, path, add_history=True):
         if os.path.exists(path):
             self.left_pathbar.setText(path)
             self.left_view.setRootIndex(self.left_model.index(path))
             if add_history:
-                self.left_history = self.left_history[:self.left_history_index+1]
+                self.left_history = self.left_history[: self.left_history_index + 1]
                 self.left_history.append(path)
                 self.left_history_index += 1
 
@@ -202,7 +205,7 @@ class FileManagerWindow(QMainWindow):
             self.right_pathbar.setText(path)
             self.right_view.setRootIndex(self.right_model.index(path))
             if add_history:
-                self.right_history = self.right_history[:self.right_history_index+1]
+                self.right_history = self.right_history[: self.right_history_index + 1]
                 self.right_history.append(path)
                 self.right_history_index += 1
 
@@ -245,30 +248,26 @@ class FileManagerWindow(QMainWindow):
         if self.left_history_index > 0:
             self.left_history_index -= 1
             self.set_left_root(
-                self.left_history[self.left_history_index],
-                add_history=False
+                self.left_history[self.left_history_index], add_history=False
             )
 
     def on_left_forward(self):
         if self.left_history_index < len(self.left_history) - 1:
             self.left_history_index += 1
             self.set_left_root(
-                self.left_history[self.left_history_index],
-                add_history=False
+                self.left_history[self.left_history_index], add_history=False
             )
 
     def on_right_back(self):
         if self.right_history_index > 0:
             self.right_history_index -= 1
             self.set_right_root(
-                self.right_history[self.right_history_index],
-                add_history=False
+                self.right_history[self.right_history_index], add_history=False
             )
 
     def on_right_forward(self):
         if self.right_history_index < len(self.right_history) - 1:
             self.right_history_index += 1
             self.set_right_root(
-                self.right_history[self.right_history_index],
-                add_history=False
+                self.right_history[self.right_history_index], add_history=False
             )
