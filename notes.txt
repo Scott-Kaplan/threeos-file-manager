@@ -1,3 +1,8 @@
 pyinstaller --onefile --windowed main.py
 
 git commit -a --allow-empty-message -m ""
+
+
+# to run on ubuntu
+source .venv/bin.activate
+python main.py
