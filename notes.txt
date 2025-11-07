@@ -3,8 +3,27 @@ pyinstaller --onefile --windowed main.py
 git commit -a --allow-empty-message -m ""
 
 # to run on ubuntu
-source .venv/bin.activate
+source .venv/bin.activate or source .venv/bin/activate
 python main.py
 
 left off here
 follow coilot's most recent suggestion
+
+---------------------------------------
+first time creation
+---------------------------------------
+sudo apt install python3.12-venv
+
+# create a venv in your project folder
+python3 -m venv .venv
+
+# activate it
+source .venv/bin/activate
+
+# now install PySide6 inside the venv
+pip install --upgrade pip
+pip install PySide6
+Then run your app with:
+
+bash
+python main.py
