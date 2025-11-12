@@ -106,11 +106,11 @@ class FileManagerWindow(QMainWindow):
         right_widget = QWidget()
         right_widget.setLayout(right_layout)
 
-        # --- Splitter ---
+        # --- Splitter (no border) ---
         self.splitter = QSplitter(Qt.Horizontal)
         self.splitter.addWidget(left_widget)
         self.splitter.addWidget(right_widget)
-        self.splitter.setStyleSheet("border: 1px solid #cccccc;")
+        # intentionally no splitter.setStyleSheet call so there is no border
 
         # --- Bottom command bar ---
         self.actions = FileActions(self)
@@ -152,21 +152,19 @@ class FileManagerWindow(QMainWindow):
 
         self.buttons_widget = QWidget()
         self.buttons_widget.setLayout(self.buttons_layout)
-        # self.buttons_widget.setStyleSheet("border-top: 2px solid #cccccc;")
+        # ensure no border on buttons widget
         self.buttons_widget.setStyleSheet("")
-
         self.buttons_widget.setFixedHeight(60)
 
-        # --- Content container with margins (layout-based approach, no manual geometry) ---
+        # --- Content container with margins (layout-based approach) ---
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        # tweak margins as needed; set visibly larger margins while debugging
         content_layout.setContentsMargins(50, 20, 50, 20)  # left, top, right, bottom
         content_layout.setSpacing(8)
         content_layout.addWidget(self.splitter, stretch=1)
         # Put the button bar into the same layout so Qt keeps them aligned
         content_layout.addWidget(self.buttons_widget, stretch=0)
-        # visual cue while debugging; remove or change to match your app style
+        # background only, no borders
         content.setStyleSheet("background-color: #f8f8f8;")
 
         # --- Main layout ---
@@ -177,7 +175,71 @@ class FileManagerWindow(QMainWindow):
 
         container = QWidget()
         container.setLayout(main_layout)
+        # ensure no outer border
+        container.setStyleSheet("")
         self.setCentralWidget(container)
+
+        # Apply thin, arrowless scrollbar style to both list views (modern look)
+        thin_scrollbar_qss = """
+        /* Base: narrow, transparent track so scrollbar feels unobtrusive */
+        QScrollBar:vertical {
+            width: 10px;
+            background: transparent;
+            margin: 0px;
+        }
+
+        /* Remove arrows / line areas */
+        QScrollBar::sub-line:vertical, QScrollBar::add-line:vertical {
+            height: 0px;
+            background: none;
+            border: none;
+        }
+
+        /* Remove any arrow images */
+        QScrollBar::up-arrow, QScrollBar::down-arrow {
+            width: 0; height: 0;
+        }
+
+        /* Track: keep it transparent so the thumb floats */
+        QScrollBar::add-page, QScrollBar::sub-page {
+            background: transparent;
+        }
+
+        /* Thumb: subtle, rounded, slightly elevated on hover */
+        QScrollBar::handle:vertical {
+            background: rgba(120,120,120,0.35);
+            min-height: 18px;
+            border-radius: 6px;
+            margin: 3px 1px;
+        }
+
+        /* Hover/pressed states */
+        QScrollBar::handle:vertical:hover {
+            background: rgba(100,100,100,0.55);
+        }
+        QScrollBar::handle:vertical:pressed {
+            background: rgba(80,80,80,0.75);
+        }
+
+        /* Make sure corner where scrollbars meet stays invisible */
+        QScrollBar:horizontal, QScrollBar:vertical {
+            border: none;
+        }
+
+        /* Small padding so items don't sit flush against the thumb area */
+        QListView {
+            padding-right: 6px;
+        }
+        """
+        # Apply to both views
+        self.left_view.setStyleSheet(self.left_view.styleSheet() + thin_scrollbar_qss)
+        self.right_view.setStyleSheet(self.right_view.styleSheet() + thin_scrollbar_qss)
+
+        # Optional: smoother per-pixel scrolling and as-needed policy
+        self.left_view.setVerticalScrollMode(QListView.ScrollPerPixel)
+        self.right_view.setVerticalScrollMode(QListView.ScrollPerPixel)
+        self.left_view.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
+        self.right_view.setVerticalScrollBarPolicy(Qt.ScrollBarAsNeeded)
 
         # Initialize both panes
         self.set_left_root(self.start_dir, add_history=False)

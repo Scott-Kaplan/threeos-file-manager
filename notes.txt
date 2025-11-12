@@ -6,9 +6,6 @@ git commit -a --allow-empty-message -m ""
 source .venv/bin.activate or source .venv/bin/activate
 python main.py
 
-left off here
-follow coilot's most recent suggestion
-
 ---------------------------------------
 first time git pull on Ubuntu
 ---------------------------------------
@@ -37,3 +34,5 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install PySide6 (this gave errors but for some reason the next command worked)
 python main.py
+
+left off here
