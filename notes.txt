@@ -34,5 +34,3 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install PySide6 (this gave errors but for some reason the next command worked)
 python main.py
-
-left off here

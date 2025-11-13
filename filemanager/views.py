@@ -159,7 +159,8 @@ class FileManagerWindow(QMainWindow):
         # --- Content container with margins (layout-based approach) ---
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        content_layout.setContentsMargins(50, 20, 50, 20)  # left, top, right, bottom
+        # content_layout.setContentsMargins(50, 20, 50, 20)  # left, top, right, bottom
+        content_layout.setContentsMargins(8, 12, 8, 12)  # left, top, right, bottom
         content_layout.setSpacing(8)
         content_layout.addWidget(self.splitter, stretch=1)
         # Put the button bar into the same layout so Qt keeps them aligned
