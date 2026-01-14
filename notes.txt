@@ -1,10 +1,10 @@
-pyinstaller --onefile --windowed main.py
+pyinstaller --onefile --windowed dev.py
 
 git commit -a --allow-empty-message -m ""
 
 # to run on ubuntu
 source .venv/bin.activate or source .venv/bin/activate
-python main.py
+python dev.py
 
 ---------------------------------------
 first time git pull on Ubuntu
@@ -22,7 +22,7 @@ pip install --upgrade pip
 pip install PySide6
 
 # Then run your app with:
-python main.py
+python dev.py
 
 ---------------------------------------
 first time git pull on the Mac Sequoia
@@ -33,4 +33,4 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install --upgrade pip
 pip install PySide6 (this gave errors but for some reason the next command worked)
-python main.py
+python dev.py

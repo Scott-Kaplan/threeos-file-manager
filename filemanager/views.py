@@ -1,5 +1,7 @@
 import os
-from PySide6.QtCore import Qt, QRect, QEvent, QPoint
+import json
+from pathlib import Path
+from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -26,17 +28,14 @@ THUMB_COLOR = QColor(120, 120, 120, int(0.42 * 255))
 THUMB_HOVER_COLOR = QColor(110, 110, 110, int(0.56 * 255))
 THUMB_PRESS_COLOR = QColor(95, 95, 95, int(0.72 * 255))
 
-# Debug toggle: set True to show outlines and print geometry
-DEBUG_VIS = True
-
 
 class ViewportThumb(QWidget):
     def __init__(self, viewport: QWidget, view: QListView):
         super().__init__(viewport)
         self.view = view
-        self.setAttribute(Qt.WA_NoSystemBackground, True)
-        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WA_TransparentForMouseEvents, False)
         self.setMouseTracking(True)
+        self.setAutoFillBackground(False)
 
         self._hover = False
         self._pressed = False
@@ -52,9 +51,6 @@ class ViewportThumb(QWidget):
         self.view.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         reserve = THUMB_WIDTH + THUMB_INSET
         self.view.setViewportMargins(0, 0, reserve, 0)
-
-        if DEBUG_VIS:
-            print("DEBUG: ViewportThumb created; reserve:", reserve)
 
         self.hide()
 
@@ -74,10 +70,10 @@ class ViewportThumb(QWidget):
         vp_rect = vp.rect()  # viewport-local
 
         sb_w = THUMB_WIDTH
-        x = vp_rect.right() - sb_w - THUMB_INSET
-        y = vp_rect.top() + THUMB_INSET
+        x = vp_rect.width() - sb_w - THUMB_INSET
+        y = THUMB_INSET  # Always fixed from top
         w = sb_w
-        h = max(40, vp_rect.height() - 2 * THUMB_INSET)
+        h = vp_rect.height() - 2 * THUMB_INSET
 
         if w <= 0 or h <= 0:
             self.hide()
@@ -87,23 +83,17 @@ class ViewportThumb(QWidget):
         nx, ny, nw, nh = int(x), int(y), int(w), int(h)
         if (geom.x(), geom.y(), geom.width(), geom.height()) != (nx, ny, nw, nh):
             self.setGeometry(nx, ny, nw, nh)
-            if DEBUG_VIS:
-                print("DEBUG: setGeometry overlay ->", (nx, ny, nw, nh))
 
-        # debug print viewport vs overlay global rects
-        if DEBUG_VIS:
-            vp_global = vp.mapToGlobal(vp.rect().topLeft())
-            ov_global = self.mapToGlobal(self.rect().topLeft())
-            print("DEBUG: VP rect (local):", vp_rect, "VP top-left global:", vp_global)
-            print("DEBUG: OV rect (local):", self.rect(), "OV top-left global:", ov_global)
-
+        self.raise_()  # Keep on top
         self.show()
         self.update()
 
     def eventFilter(self, obj, event):
+        # Ignore all events while dragging to prevent feedback loops
+        if self._dragging:
+            return False
+            
         if event.type() in (QEvent.Resize, QEvent.Show):
-            if DEBUG_VIS:
-                print("DEBUG: viewport event", event.type())
             self._update_geometry_and_visibility()
             return False
 
@@ -117,26 +107,26 @@ class ViewportThumb(QWidget):
         return super().eventFilter(obj, event)
 
     def paintEvent(self, ev: QPaintEvent):
-        # draw debug outlines behind the thumb if enabled
-        if DEBUG_VIS:
-            p0 = QPainter(self.parent())
-            p0.setPen(QColor(0, 120, 215, 160))  # semi blue for viewport border
-            vp_rect = self.parent().rect()
-            p0.drawRect(vp_rect.adjusted(0, 0, -1, -1))
-            p0.end()
-
-            # draw overlay magenta outline on this widget (parented to viewport)
-            p1 = QPainter(self)
-            p1.setPen(QColor(255, 0, 255, 200))
-            p1.drawRect(self.rect().adjusted(0, 0, -1, -1))
-            p1.end()
-
+        # Ensure widget and parent are in valid state
+        if not self.isVisible() or not self.parent():
+            return
+        
+        # Ignore paint events during widget destruction or initialization
+        if not hasattr(self, 'view') or not self.view:
+            return
+            
         vsb = self.view.verticalScrollBar()
+        if not vsb:
+            return
+            
         vmin, vmax = vsb.minimum(), vsb.maximum()
         if vmax <= vmin:
             return
 
         area = self.rect()
+        if not area.isValid() or area.isEmpty() or area.width() <= 2:
+            return
+
         page = vsb.pageStep()
         total = max(1, vmax - vmin + page)
         thumb_h = max(THUMB_MIN_HEIGHT, int(area.height() * (page / total)))
@@ -144,23 +134,28 @@ class ViewportThumb(QWidget):
         travel = max(1, area.height() - thumb_h - 6)
         thumb_y = int((value - vmin) / max(1, vmax - vmin) * travel) + 3
 
-        color = THUMB_PRESS_COLOR if self._pressed else (THUMB_HOVER_COLOR if self._hover else THUMB_COLOR)
+        color = (
+            THUMB_PRESS_COLOR
+            if self._pressed
+            else (THUMB_HOVER_COLOR if self._hover else THUMB_COLOR)
+        )
 
-        p = QPainter(self)
-        p.setRenderHint(QPainter.Antialiasing)
-        p.setPen(Qt.NoPen)
-        p.setBrush(color)
-        p.drawRoundedRect(QRect(1, thumb_y, area.width() - 2, thumb_h), 6, 6)
-        p.end()
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(color)
+        painter.drawRoundedRect(QRect(1, thumb_y, area.width() - 2, thumb_h), 6, 6)
 
     def enterEvent(self, e):
-        self._hover = True
-        self.update()
+        if not self._hover:
+            self._hover = True
+            self.update()
         super().enterEvent(e)
 
     def leaveEvent(self, e):
-        self._hover = False
-        self.update()
+        if self._hover:
+            self._hover = False
+            self.update()
         super().leaveEvent(e)
 
     def _thumb_geometry(self):
@@ -168,7 +163,9 @@ class ViewportThumb(QWidget):
         vmin, vmax = vsb.minimum(), vsb.maximum()
         area_h = max(1, self.height())
         page = vsb.pageStep()
-        thumb_h = max(THUMB_MIN_HEIGHT, int(area_h * (page / max(1, vmax - vmin + page))))
+        thumb_h = max(
+            THUMB_MIN_HEIGHT, int(area_h * (page / max(1, vmax - vmin + page)))
+        )
         travel = max(1, area_h - thumb_h - 6)
         value = vsb.value()
         thumb_top = int((value - vmin) / max(1, vmax - vmin) * travel) + 3
@@ -178,6 +175,9 @@ class ViewportThumb(QWidget):
         if e.button() != Qt.LeftButton:
             return super().mousePressEvent(e)
 
+        # Accept event to prevent propagation
+        e.accept()
+
         vsb = self.view.verticalScrollBar()
         vmin, vmax = vsb.minimum(), vsb.maximum()
         if vmax <= vmin:
@@ -186,34 +186,35 @@ class ViewportThumb(QWidget):
         thumb_top, thumb_h, travel = self._thumb_geometry()
         thumb_rect = QRect(1, thumb_top, self.width() - 2, thumb_h)
 
-        if DEBUG_VIS:
-            print("DEBUG: mousePress pos", e.pos(), "thumb_top,height,travel", (thumb_top, thumb_h, travel))
-            # global positions
-            vp = self.parent()
-            print("DEBUG: viewport global top-left", vp.mapToGlobal(vp.rect().topLeft()))
-            print("DEBUG: overlay global top-left", self.mapToGlobal(self.rect().topLeft()))
-            print("DEBUG: scrollbar range/min/max/value", (vmin, vmax, vsb.value()))
-
         if not thumb_rect.contains(e.pos()):
             if e.pos().y() < thumb_top:
-                vsb.setValue(max(vmin, vsb.value() - vsb.pageStep()))
+                vsb.setValue(vsb.value() - vsb.pageStep())
             else:
-                vsb.setValue(min(vmax, vsb.value() + vsb.pageStep()))
+                vsb.setValue(vsb.value() + vsb.pageStep())
             return
 
         self._pressed = True
         self._dragging = True
         self._pointer_to_thumb_center = e.pos().y() - (thumb_top + thumb_h / 2.0)
-        if DEBUG_VIS:
-            print("DEBUG: start drag pointer_to_center", self._pointer_to_thumb_center)
+        
+        # Lock widget position while dragging
+        self._locked_geometry = self.geometry()
+        
+        # Block all scrollbar signals during drag
+        vsb = self.view.verticalScrollBar()
+        vsb.blockSignals(True)
+        
         self.setCursor(QCursor(Qt.ClosedHandCursor))
         self.grabMouse()
         self.update()
-        super().mousePressEvent(e)
+        e.accept()  # Prevent event from reaching the list view
 
     def mouseMoveEvent(self, e: QMouseEvent):
         if not self._dragging:
             return super().mouseMoveEvent(e)
+
+        # Accept event to prevent it from propagating
+        e.accept()
 
         vsb = self.view.verticalScrollBar()
         vmin, vmax = vsb.minimum(), vsb.maximum()
@@ -222,43 +223,63 @@ class ViewportThumb(QWidget):
 
         area_h = max(1, self.height())
         page = vsb.pageStep()
-        thumb_h = max(THUMB_MIN_HEIGHT, int(area_h * (page / max(1, vmax - vmin + page))))
+        thumb_h = max(
+            THUMB_MIN_HEIGHT, int(area_h * (page / max(1, vmax - vmin + page)))
+        )
         travel = max(1, area_h - thumb_h - 6)
 
         py = e.pos().y()
         target_thumb_center_y = py - self._pointer_to_thumb_center
         min_center = 3 + (thumb_h / 2.0)
         max_center = 3 + travel + (thumb_h / 2.0)
-        if target_thumb_center_y < min_center: target_thumb_center_y = min_center
-        if target_thumb_center_y > max_center: target_thumb_center_y = max_center
+        if target_thumb_center_y < min_center:
+            target_thumb_center_y = min_center
+        if target_thumb_center_y > max_center:
+            target_thumb_center_y = max_center
 
         center_rel = target_thumb_center_y - (3 + thumb_h / 2.0)
         frac = center_rel / float(travel) if travel > 0 else 0.0
         new_val = int(round(vmin + frac * (vmax - vmin)))
         new_val = max(vmin, min(vmax, new_val))
-        if DEBUG_VIS:
-            print("DEBUG: mouseMove py", py, "target_center", target_thumb_center_y, "frac", frac, "new_val", new_val)
+
+        # Only update if value actually changed
         if vsb.value() != new_val:
             vsb.setValue(new_val)
-        super().mouseMoveEvent(e)
+            # Force immediate viewport update to prevent rendering artifacts
+            self.view.viewport().update()
 
     def mouseReleaseEvent(self, e: QMouseEvent):
         if e.button() == Qt.LeftButton and self._dragging:
-            if DEBUG_VIS:
-                print("DEBUG: mouseRelease; final scrollbar value", self.view.verticalScrollBar().value())
+            e.accept()  # Prevent propagation
+            
+            # Unblock scrollbar signals
+            vsb = self.view.verticalScrollBar()
+            vsb.blockSignals(False)
+            
             self._pressed = False
             self._dragging = False
             self.releaseMouse()
             self.setCursor(QCursor(Qt.ArrowCursor))
+            
+            # Update geometry one final time
+            self._update_geometry_and_visibility()
             self.update()
-        super().mouseReleaseEvent(e)
+        else:
+            super().mouseReleaseEvent(e)
 
 
 class FileManagerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Dual Pane File Manager")
-        self.resize(1200, 700)
+        
+        # Restore window geometry from last session
+        self._restore_window_state()
+        
+        # Setup timer to save window state periodically
+        self._save_timer = QTimer()
+        self._save_timer.timeout.connect(self._save_window_state)
+        self._save_timer.start(1000)  # Save every second
 
         style = self.style()
         self.start_dir = os.path.expanduser("~")
@@ -273,9 +294,12 @@ class FileManagerWindow(QMainWindow):
         self.left_pathbar = QLineEdit(self.start_dir)
         self.left_pathbar.returnPressed.connect(self.on_left_path_entered)
 
-        self.left_up_btn = QPushButton(); self.left_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
-        self.left_back_btn = QPushButton(); self.left_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
-        self.left_forward_btn = QPushButton(); self.left_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
+        self.left_up_btn = QPushButton()
+        self.left_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
+        self.left_back_btn = QPushButton()
+        self.left_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
+        self.left_forward_btn = QPushButton()
+        self.left_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
         self.left_up_btn.clicked.connect(self.on_left_up)
         self.left_back_btn.clicked.connect(self.on_left_back)
         self.left_forward_btn.clicked.connect(self.on_left_forward)
@@ -283,7 +307,12 @@ class FileManagerWindow(QMainWindow):
         left_nav = QHBoxLayout()
         left_nav.setContentsMargins(0, 0, 0, 0)
         left_nav.setSpacing(6)
-        for w in (self.left_up_btn, self.left_back_btn, self.left_forward_btn, self.left_pathbar):
+        for w in (
+            self.left_up_btn,
+            self.left_back_btn,
+            self.left_forward_btn,
+            self.left_pathbar,
+        ):
             left_nav.addWidget(w)
 
         left_layout = QVBoxLayout()
@@ -297,12 +326,17 @@ class FileManagerWindow(QMainWindow):
         left_layout.addWidget(left_top_pad)
 
         self.left_view.setFrameShape(QListView.NoFrame)
-        self.left_view.setStyleSheet("QListView { background: transparent; border: none; outline: none; }")
+        self.left_view.setStyleSheet(
+            "QListView { background: transparent; border: none; outline: none; }"
+            "QListView::item:hover { background: transparent; }"
+        )
         left_layout.addWidget(self.left_view)
 
         left_widget = QWidget()
         left_widget.setLayout(left_layout)
-        left_widget.setStyleSheet("background: white; border: 1px solid #ececec; border-radius: 4px; padding: 8px;")
+        left_widget.setStyleSheet(
+            "background: white; border: 1px solid #ececec; border-radius: 4px; padding: 8px;"
+        )
 
         # --- Right pane setup ---
         self.right_model = QFileSystemModel()
@@ -314,9 +348,12 @@ class FileManagerWindow(QMainWindow):
         self.right_pathbar = QLineEdit(self.start_dir)
         self.right_pathbar.returnPressed.connect(self.on_right_path_entered)
 
-        self.right_up_btn = QPushButton(); self.right_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
-        self.right_back_btn = QPushButton(); self.right_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
-        self.right_forward_btn = QPushButton(); self.right_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
+        self.right_up_btn = QPushButton()
+        self.right_up_btn.setIcon(style.standardIcon(QStyle.SP_ArrowUp))
+        self.right_back_btn = QPushButton()
+        self.right_back_btn.setIcon(style.standardIcon(QStyle.SP_ArrowBack))
+        self.right_forward_btn = QPushButton()
+        self.right_forward_btn.setIcon(style.standardIcon(QStyle.SP_ArrowForward))
         self.right_up_btn.clicked.connect(self.on_right_up)
         self.right_back_btn.clicked.connect(self.on_right_back)
         self.right_forward_btn.clicked.connect(self.on_right_forward)
@@ -324,7 +361,12 @@ class FileManagerWindow(QMainWindow):
         right_nav = QHBoxLayout()
         right_nav.setContentsMargins(0, 0, 0, 0)
         right_nav.setSpacing(6)
-        for w in (self.right_up_btn, self.right_back_btn, self.right_forward_btn, self.right_pathbar):
+        for w in (
+            self.right_up_btn,
+            self.right_back_btn,
+            self.right_forward_btn,
+            self.right_pathbar,
+        ):
             right_nav.addWidget(w)
 
         right_layout = QVBoxLayout()
@@ -338,12 +380,17 @@ class FileManagerWindow(QMainWindow):
         right_layout.addWidget(right_top_pad)
 
         self.right_view.setFrameShape(QListView.NoFrame)
-        self.right_view.setStyleSheet("QListView { background: transparent; border: none; outline: none; }")
+        self.right_view.setStyleSheet(
+            "QListView { background: transparent; border: none; outline: none; }"
+            "QListView::item:hover { background: transparent; }"
+        )
         right_layout.addWidget(self.right_view)
 
         right_widget = QWidget()
         right_widget.setLayout(right_layout)
-        right_widget.setStyleSheet("background: white; border: 1px solid #ececec; border-radius: 4px; padding: 8px;")
+        right_widget.setStyleSheet(
+            "background: white; border: 1px solid #ececec; border-radius: 4px; padding: 8px;"
+        )
 
         # --- Splitter + bottom bar ---
         self.splitter = QSplitter(Qt.Horizontal)
@@ -357,8 +404,11 @@ class FileManagerWindow(QMainWindow):
         self.buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout.setSpacing(12)
 
-        self.rename_btn = QPushButton("Rename"); self.copy_btn = QPushButton("Copy")
-        self.move_btn = QPushButton("Move"); self.mkdir_btn = QPushButton("New Dir"); self.term_btn = QPushButton("Terminal")
+        self.rename_btn = QPushButton("Rename")
+        self.copy_btn = QPushButton("Copy")
+        self.move_btn = QPushButton("Move")
+        self.mkdir_btn = QPushButton("New Dir")
+        self.term_btn = QPushButton("Terminal")
         button_style = """
         QPushButton {
             background-color: #2d89ef;
@@ -370,7 +420,13 @@ class FileManagerWindow(QMainWindow):
         }
         QPushButton:hover { background-color: #1e5cb3; }
         """
-        for btn in (self.rename_btn, self.copy_btn, self.move_btn, self.mkdir_btn, self.term_btn):
+        for btn in (
+            self.rename_btn,
+            self.copy_btn,
+            self.move_btn,
+            self.mkdir_btn,
+            self.term_btn,
+        ):
             btn.setStyleSheet(button_style)
             btn.setMinimumHeight(40)
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -414,7 +470,12 @@ class FileManagerWindow(QMainWindow):
         self.right_thumb = ViewportThumb(self.right_view.viewport(), self.right_view)
 
         # reposition when splitter moves
-        self.splitter.splitterMoved.connect(lambda *_: (self.left_thumb._update_geometry_and_visibility(), self.right_thumb._update_geometry_and_visibility()))
+        self.splitter.splitterMoved.connect(
+            lambda *_: (
+                self.left_thumb._update_geometry_and_visibility(),
+                self.right_thumb._update_geometry_and_visibility(),
+            )
+        )
 
         # initialize both panes
         self.set_left_root(self.start_dir, add_history=False)
@@ -426,6 +487,9 @@ class FileManagerWindow(QMainWindow):
         self.move_btn.clicked.connect(self.actions.move_item)
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.term_btn.clicked.connect(self.actions.launch_terminal)
+
+        # setup hot reload for QSS
+        self.setup_hot_reload()
 
     # navigation helpers omitted for brevity (unchanged)
     def set_left_root(self, path, add_history=True):
@@ -450,43 +514,129 @@ class FileManagerWindow(QMainWindow):
                 self.right_history.append(path)
                 self.right_history_index += 1
 
-    def on_left_path_entered(self): self.set_left_root(self.left_pathbar.text())
-    def on_right_path_entered(self): self.set_right_root(self.right_pathbar.text())
+    def setup_hot_reload(self):
+        """Enable hot reload for QSS styles"""
+        self.style_watcher = QFileSystemWatcher()
+        style_path = os.path.join(os.path.dirname(__file__), "resources", "styles.qss")
+        if os.path.exists(style_path):
+            self.style_watcher.addPath(style_path)
+            self.style_watcher.fileChanged.connect(self.reload_stylesheet)
+        self.reload_stylesheet()
+
+    def reload_stylesheet(self):
+        """Reload the QSS stylesheet"""
+        style_path = os.path.join(os.path.dirname(__file__), "resources", "styles.qss")
+        try:
+            if os.path.exists(style_path):
+                with open(style_path, "r") as f:
+                    self.setStyleSheet(f.read())
+                print(f"✓ Reloaded stylesheet: {style_path}")
+        except Exception as e:
+            print(f"✗ Error loading stylesheet: {e}")
+    def _get_state_file(self):
+        """Get path to window state file"""
+        return Path.home() / '.pyside6filemanager_state.json'
+
+    def _save_window_state(self):
+        """Save window position and size"""
+        try:
+            state = {
+                'x': self.x(),
+                'y': self.y(),
+                'width': self.width(),
+                'height': self.height(),
+                'maximized': self.isMaximized()
+            }
+            with open(self._get_state_file(), 'w') as f:
+                json.dump(state, f)
+        except Exception:
+            pass  # Silently fail if can't save
+
+    def _restore_window_state(self):
+        """Restore window position and size from last session"""
+        try:
+            state_file = self._get_state_file()
+            if state_file.exists():
+                with open(state_file, 'r') as f:
+                    state = json.load(f)
+                # Use move() and resize() separately for better reliability
+                self.move(state['x'], state['y'])
+                self.resize(state['width'], state['height'])
+                if state.get('maximized', False):
+                    self.showMaximized()
+            else:
+                # Default size if no saved state
+                self.resize(1200, 700)
+        except Exception:
+            # Default size if restore fails
+            self.resize(1200, 700)
+
+    def closeEvent(self, event):
+        """Save state on close"""
+        self._save_window_state()
+        super().closeEvent(event)
+    def on_left_path_entered(self):
+        self.set_left_root(self.left_pathbar.text())
+
+    def on_right_path_entered(self):
+        self.set_right_root(self.right_pathbar.text())
 
     def on_left_double_click(self, index):
         path = self.left_model.filePath(index)
-        if os.path.isdir(path): self.set_left_root(path)
-        else: open_file(path)
+        if os.path.isdir(path):
+            self.set_left_root(path)
+        else:
+            open_file(path)
 
     def on_right_double_click(self, index):
         path = self.right_model.filePath(index)
-        if os.path.isdir(path): self.set_right_root(path)
-        else: open_file(path)
+        if os.path.isdir(path):
+            self.set_right_root(path)
+        else:
+            open_file(path)
 
     def on_left_up(self):
-        current = self.left_pathbar.text(); parent = os.path.dirname(current.rstrip("\\/"))
-        if parent and os.path.exists(parent): self.set_left_root(parent)
+        current = self.left_pathbar.text()
+        parent = os.path.dirname(current.rstrip("\\/"))
+        if parent and os.path.exists(parent):
+            self.set_left_root(parent)
 
     def on_right_up(self):
-        current = self.right_pathbar.text(); parent = os.path.dirname(current.rstrip("\\/"))
-        if parent and os.path.exists(parent): self.set_right_root(parent)
+        current = self.right_pathbar.text()
+        parent = os.path.dirname(current.rstrip("\\/"))
+        if parent and os.path.exists(parent):
+            self.set_right_root(parent)
 
     def on_left_back(self):
         if getattr(self, "left_history_index", 0) > 0:
             self.left_history_index -= 1
-            self.set_left_root(self.left_history[self.left_history_index], add_history=False)
+            self.set_left_root(
+                self.left_history[self.left_history_index], add_history=False
+            )
 
     def on_left_forward(self):
-        if getattr(self, "left_history_index", 0) < len(getattr(self, "left_history", [])) - 1:
+        if (
+            getattr(self, "left_history_index", 0)
+            < len(getattr(self, "left_history", [])) - 1
+        ):
             self.left_history_index += 1
-            self.set_left_root(self.left_history[self.left_history_index], add_history=False)
+            self.set_left_root(
+                self.left_history[self.left_history_index], add_history=False
+            )
 
     def on_right_back(self):
         if getattr(self, "right_history_index", 0) > 0:
             self.right_history_index -= 1
-            self.set_right_root(self.right_history[self.right_history_index], add_history=False)
+            self.set_right_root(
+                self.right_history[self.right_history_index], add_history=False
+            )
 
     def on_right_forward(self):
-        if getattr(self, "right_history_index", 0) < len(getattr(self, "right_history", [])) - 1:
+        if (
+            getattr(self, "right_history_index", 0)
+            < len(getattr(self, "right_history", [])) - 1
+        ):
             self.right_history_index += 1
-            self.set_right_root(self.right_history[self.right_history_index], add_history=False)
+            self.set_right_root(
+                self.right_history[self.right_history_index], add_history=False
+            )
