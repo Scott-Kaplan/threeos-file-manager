@@ -34,3 +34,15 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install PySide6 (this gave errors but for some reason the next command worked)
 python dev.py
+
+-----
+hot reload is not closing the previous app after a change
+and it is launching a new one, causing there to be multiple file managers open at a time.
+if I control C python dev.py the previous ones aren't closing which means they must 
+be launching in the background which is bad. tell claude this.
+***** SOLUTION *****:  there were multiple terminals open in VSC that had python dev.py in them
+THERE should only ever be one.
+-----
+
+1/20/2026: left off here: when clicking the check mark to copy the path in the buffer
+the icon stays green forever
