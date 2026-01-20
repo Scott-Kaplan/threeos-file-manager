@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QStyle,
     QSizePolicy,
+    QStyledItemDelegate,
 )
 
 from .utils import open_file
@@ -27,6 +28,25 @@ THUMB_INSET = 2
 THUMB_COLOR = QColor(120, 120, 120, int(0.42 * 255))
 THUMB_HOVER_COLOR = QColor(110, 110, 110, int(0.56 * 255))
 THUMB_PRESS_COLOR = QColor(95, 95, 95, int(0.72 * 255))
+
+
+class FileItemDelegate(QStyledItemDelegate):
+    """Custom delegate to draw selection background with proper margins for scrollbar."""
+    
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.scrollbar_reserve = THUMB_WIDTH + THUMB_INSET  # Flush with scrollbar
+    
+    def paint(self, painter, option, index):
+        # Adjust the rect to leave space for the custom scrollbar
+        adjusted_option = option.__class__(option)
+        adjusted_option.rect = QRect(
+            option.rect.x(),
+            option.rect.y(),
+            option.rect.width() - self.scrollbar_reserve,
+            option.rect.height()
+        )
+        super().paint(painter, adjusted_option, index)
 
 
 class ViewportThumb(QWidget):
@@ -325,10 +345,13 @@ class FileManagerWindow(QMainWindow):
         left_top_pad.setStyleSheet("background: transparent; border: none;")
         left_layout.addWidget(left_top_pad)
 
+        self.left_view.setItemDelegate(FileItemDelegate(self.left_view))
         self.left_view.setFrameShape(QListView.NoFrame)
         self.left_view.setStyleSheet(
             "QListView { background: transparent; border: none; outline: none; }"
             "QListView::item:hover { background: transparent; }"
+            "QListView::item:selected { background: #e0e0e0; color: black; }"
+            "QListView::item:selected:!active { background: #f0f0f0; color: black; }"
         )
         left_layout.addWidget(self.left_view)
 
@@ -379,10 +402,13 @@ class FileManagerWindow(QMainWindow):
         right_top_pad.setStyleSheet("background: transparent; border: none;")
         right_layout.addWidget(right_top_pad)
 
+        self.right_view.setItemDelegate(FileItemDelegate(self.right_view))
         self.right_view.setFrameShape(QListView.NoFrame)
         self.right_view.setStyleSheet(
             "QListView { background: transparent; border: none; outline: none; }"
             "QListView::item:hover { background: transparent; }"
+            "QListView::item:selected { background: #e0e0e0; color: black; }"
+            "QListView::item:selected:!active { background: #f0f0f0; color: black; }"
         )
         right_layout.addWidget(self.right_view)
 
