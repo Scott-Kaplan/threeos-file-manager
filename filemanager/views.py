@@ -2,7 +2,7 @@ import os
 import json
 from pathlib import Path
 from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor
+from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -549,7 +549,7 @@ class FileManagerWindow(QMainWindow):
         self.buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout.setSpacing(12)
 
-        self.rename_btn = QPushButton("Rename")
+        self.rename_btn = QPushButton("Rename (F7)")
         self.copy_btn = QPushButton("Copy")
         self.move_btn = QPushButton("Move")
         self.mkdir_btn = QPushButton("New Dir")
@@ -566,9 +566,9 @@ class FileManagerWindow(QMainWindow):
         QPushButton:hover { background-color: #1e5cb3; }
         """
         for btn in (
-            self.rename_btn,
-            self.copy_btn,
             self.move_btn,
+            self.copy_btn,
+            self.rename_btn,
             self.mkdir_btn,
             self.term_btn,
         ):
@@ -634,6 +634,10 @@ class FileManagerWindow(QMainWindow):
         self.move_btn.clicked.connect(self.actions.move_item)
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.term_btn.clicked.connect(self.actions.launch_terminal)
+
+        # Add F7 keyboard shortcut for rename
+        self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
+        self.rename_shortcut.activated.connect(self.actions.rename_item)
 
         # setup hot reload for QSS
         self.setup_hot_reload()
