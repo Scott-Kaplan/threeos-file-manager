@@ -49,31 +49,32 @@ class FileItemDelegate(QStyledItemDelegate):
         )
         super().paint(painter, adjusted_option, index)
     
+    def sizeHint(self, option, index):
+        # Ensure items have adequate height for the editor with descenders
+        size = super().sizeHint(option, index)
+        if size.height() < 36:
+            size.setHeight(36)
+        return size
+    
     def createEditor(self, parent, option, index):
         editor = super().createEditor(parent, option, index)
+        # Remove frame and add padding for descenders
         if editor:
-            # Set normal readable font
-            font = editor.font()
-            font.setPointSize(11)
-            font.setFamily("Segoe UI")
-            editor.setFont(font)
-            # Set minimum height to ensure visibility
-            editor.setMinimumHeight(20)
+            editor.setFrame(False)
+            editor.setStyleSheet("QLineEdit { padding: 2px; }")
         return editor
     
+    def setEditorData(self, editor, index):
+        super().setEditorData(editor, index)
+        # Select all text so typing replaces it
+        if hasattr(editor, 'selectAll'):
+            editor.selectAll()
+    
     def updateEditorGeometry(self, editor, option, index):
-        # Create a properly sized rect for the editor
+        # Make the editor fill the entire item rect
         rect = QRect(option.rect)
-        # Ensure minimum height
-        if rect.height() < 20:
-            rect.setHeight(20)
-        # Adjust width to not overlap scrollbar
         rect.setWidth(rect.width() - self.scrollbar_reserve)
         editor.setGeometry(rect)
-        # Re-apply font to be sure
-        font = editor.font()
-        font.setPointSize(11)
-        editor.setFont(font)
 
 
 class ViewportThumb(QWidget):

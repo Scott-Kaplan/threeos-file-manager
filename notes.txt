@@ -43,6 +43,3 @@ be launching in the background which is bad. tell claude this.
 ***** SOLUTION *****:  there were multiple terminals open in VSC that had python dev.py in them
 THERE should only ever be one.
 -----
-
-left off here
-Click the rename button.  The text is too small
