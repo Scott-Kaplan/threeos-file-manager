@@ -48,6 +48,32 @@ class FileItemDelegate(QStyledItemDelegate):
             option.rect.height(),
         )
         super().paint(painter, adjusted_option, index)
+    
+    def createEditor(self, parent, option, index):
+        editor = super().createEditor(parent, option, index)
+        if editor:
+            # Set normal readable font
+            font = editor.font()
+            font.setPointSize(11)
+            font.setFamily("Segoe UI")
+            editor.setFont(font)
+            # Set minimum height to ensure visibility
+            editor.setMinimumHeight(20)
+        return editor
+    
+    def updateEditorGeometry(self, editor, option, index):
+        # Create a properly sized rect for the editor
+        rect = QRect(option.rect)
+        # Ensure minimum height
+        if rect.height() < 20:
+            rect.setHeight(20)
+        # Adjust width to not overlap scrollbar
+        rect.setWidth(rect.width() - self.scrollbar_reserve)
+        editor.setGeometry(rect)
+        # Re-apply font to be sure
+        font = editor.font()
+        font.setPointSize(11)
+        editor.setFont(font)
 
 
 class ViewportThumb(QWidget):
@@ -128,11 +154,11 @@ class ViewportThumb(QWidget):
         return super().eventFilter(obj, event)
 
     def paintEvent(self, ev: QPaintEvent):
-        # Ensure widget and parent are in valid state 
+        # Ensure widget and parent are in valid state
         if not self.isVisible() or not self.parent():
             return
 
-        # Ignore paint events during widget destruction or initialization 
+        # Ignore paint events during widget destruction or initialization
         if not hasattr(self, "view") or not self.view:
             return
 
@@ -308,8 +334,10 @@ class FileManagerWindow(QMainWindow):
         # --- Left pane setup ---
         self.left_model = QFileSystemModel()
         self.left_model.setRootPath("")
+        self.left_model.setReadOnly(False)  # Allow renaming
         self.left_view = QListView()
         self.left_view.setModel(self.left_model)
+        self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
 
         self.left_pathbar = QLineEdit(self.start_dir)
@@ -317,10 +345,11 @@ class FileManagerWindow(QMainWindow):
 
         self.left_copy_btn = QPushButton()
         self.left_copy_btn.setIcon(style.standardIcon(QStyle.SP_DialogApplyButton))
-        self.left_copy_btn.setToolTip("Copy path to buffer")
+        self.left_copy_btn.setToolTip("Copy path to clipboard")
         self.left_copy_btn.setFocusPolicy(Qt.NoFocus)
         self.left_copy_btn.clicked.connect(self.on_left_copy_path)
         self.left_copy_btn.hide()
+
         self.left_pathbar.focusInEvent = lambda e: (
             QLineEdit.focusInEvent(self.left_pathbar, e),
             self.left_copy_btn.show(),
@@ -408,8 +437,10 @@ class FileManagerWindow(QMainWindow):
         # --- Right pane setup ---
         self.right_model = QFileSystemModel()
         self.right_model.setRootPath("")
+        self.right_model.setReadOnly(False)  # Allow renaming
         self.right_view = QListView()
         self.right_view.setModel(self.right_model)
+        self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
 
         self.right_pathbar = QLineEdit(self.start_dir)
@@ -417,10 +448,11 @@ class FileManagerWindow(QMainWindow):
 
         self.right_copy_btn = QPushButton()
         self.right_copy_btn.setIcon(style.standardIcon(QStyle.SP_DialogApplyButton))
-        self.right_copy_btn.setToolTip("Copy path to buffer")
+        self.right_copy_btn.setToolTip("Copy path to clipboard")
         self.right_copy_btn.setFocusPolicy(Qt.NoFocus)
         self.right_copy_btn.clicked.connect(self.on_right_copy_path)
         self.right_copy_btn.hide()
+
         self.right_pathbar.focusInEvent = lambda e: (
             QLineEdit.focusInEvent(self.right_pathbar, e),
             self.right_copy_btn.show(),
@@ -590,9 +622,11 @@ class FileManagerWindow(QMainWindow):
             )
         )
 
-        # initialize both panes
-        self.set_left_root(self.start_dir, add_history=False)
-        self.set_right_root(self.start_dir, add_history=False)
+        # initialize both panes - use saved paths if available
+        left_path = self._saved_left_path if self._saved_left_path and os.path.exists(self._saved_left_path) else self.start_dir
+        right_path = self._saved_right_path if self._saved_right_path and os.path.exists(self._saved_right_path) else self.start_dir
+        self.set_left_root(left_path, add_history=False)
+        self.set_right_root(right_path, add_history=False)
 
         # wire actions
         self.rename_btn.clicked.connect(self.actions.rename_item)
@@ -607,6 +641,8 @@ class FileManagerWindow(QMainWindow):
     # navigation helpers omitted for brevity (unchanged)
     def set_left_root(self, path, add_history=True):
         if os.path.exists(path):
+            # Normalize path separators to OS standard
+            path = os.path.normpath(path)
             self.left_pathbar.setText(path)
             self.left_view.setRootIndex(self.left_model.index(path))
             if add_history:
@@ -618,6 +654,8 @@ class FileManagerWindow(QMainWindow):
 
     def set_right_root(self, path, add_history=True):
         if os.path.exists(path):
+            # Normalize path separators to OS standard
+            path = os.path.normpath(path)
             self.right_pathbar.setText(path)
             self.right_view.setRootIndex(self.right_model.index(path))
             if add_history:
@@ -652,7 +690,7 @@ class FileManagerWindow(QMainWindow):
         return Path.home() / ".pyside6filemanager_state.json"
 
     def _save_window_state(self):
-        """Save window position and size"""
+        """Save window position, size, and current directories"""
         try:
             state = {
                 "x": self.x(),
@@ -660,6 +698,8 @@ class FileManagerWindow(QMainWindow):
                 "width": self.width(),
                 "height": self.height(),
                 "maximized": self.isMaximized(),
+                "left_path": self.left_pathbar.text(),
+                "right_path": self.right_pathbar.text(),
             }
             with open(self._get_state_file(), "w") as f:
                 json.dump(state, f)
@@ -667,7 +707,7 @@ class FileManagerWindow(QMainWindow):
             pass  # Silently fail if can't save
 
     def _restore_window_state(self):
-        """Restore window position and size from last session"""
+        """Restore window position, size, and current directories from last session"""
         try:
             state_file = self._get_state_file()
             if state_file.exists():
@@ -678,12 +718,19 @@ class FileManagerWindow(QMainWindow):
                 self.resize(state["width"], state["height"])
                 if state.get("maximized", False):
                     self.showMaximized()
+                # Store paths for restoration after widgets are initialized
+                self._saved_left_path = state.get("left_path")
+                self._saved_right_path = state.get("right_path")
             else:
                 # Default size if no saved state
                 self.resize(1200, 700)
+                self._saved_left_path = None
+                self._saved_right_path = None
         except Exception:
             # Default size if restore fails
             self.resize(1200, 700)
+            self._saved_left_path = None
+            self._saved_right_path = None
 
     def closeEvent(self, event):
         """Save state on close"""
@@ -699,30 +746,18 @@ class FileManagerWindow(QMainWindow):
     def on_left_copy_path(self):
         clipboard = QApplication.clipboard()
         clipboard.setText(self.left_pathbar.text())
-        # Visual feedback
-        self.left_copy_btn.setStyleSheet("QPushButton { background-color: #90EE90; }")
-        self._reset_left_copy_btn_timer = QTimer()
-        self._reset_left_copy_btn_timer.setSingleShot(True)
-        self._reset_left_copy_btn_timer.timeout.connect(self._reset_left_copy_btn_style)
-        self._reset_left_copy_btn_timer.start(300)
-
-    def _reset_left_copy_btn_style(self):
-        self.left_copy_btn.setStyleSheet("")
+        # Visual feedback - temporarily change to checkmark icon
+        original_icon = self.left_copy_btn.icon()
+        self.left_copy_btn.setIcon(self.style().standardIcon(QStyle.SP_DialogOkButton))
+        QTimer.singleShot(800, lambda: self.left_copy_btn.setIcon(original_icon))
 
     def on_right_copy_path(self):
         clipboard = QApplication.clipboard()
         clipboard.setText(self.right_pathbar.text())
-        # Visual feedback
-        self.right_copy_btn.setStyleSheet("QPushButton { background-color: #90EE90; }")
-        self._reset_right_copy_btn_timer = QTimer()
-        self._reset_right_copy_btn_timer.setSingleShot(True)
-        self._reset_right_copy_btn_timer.timeout.connect(
-            self._reset_right_copy_btn_style
-        )
-        self._reset_right_copy_btn_timer.start(300)
-
-    def _reset_right_copy_btn_style(self):
-        self.right_copy_btn.setStyleSheet("")
+        # Visual feedback - temporarily change to checkmark icon
+        original_icon = self.right_copy_btn.icon()
+        self.right_copy_btn.setIcon(self.style().standardIcon(QStyle.SP_DialogOkButton))
+        QTimer.singleShot(800, lambda: self.right_copy_btn.setIcon(original_icon))
 
     def on_left_double_click(self, index):
         path = self.left_model.filePath(index)

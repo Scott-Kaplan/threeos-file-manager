@@ -44,5 +44,5 @@ be launching in the background which is bad. tell claude this.
 THERE should only ever be one.
 -----
 
-1/20/2026: left off here: when clicking the check mark to copy the path in the buffer
-the icon stays green forever
+left off here
+Click the rename button.  The text is too small

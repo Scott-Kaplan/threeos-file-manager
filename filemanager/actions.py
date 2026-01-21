@@ -25,13 +25,8 @@ class FileActions:
         index = view.currentIndex()
         if not index.isValid():
             return
-        old_path = view.model().filePath(index)
-        new_name, ok = QFileDialog.getSaveFileName(self.parent, "Rename", old_path)
-        if ok and new_name:
-            try:
-                os.rename(old_path, new_name)
-            except Exception as e:
-                QMessageBox.warning(self.parent, "Error", str(e))
+        # Start inline editing on the selected item
+        view.edit(index)
 
     def copy_item(self):
         src_view, src_dir = self.get_active_view_and_path()
