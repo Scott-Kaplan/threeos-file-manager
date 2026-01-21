@@ -401,8 +401,8 @@ class FileManagerWindow(QMainWindow):
             self.left_up_btn,
             self.left_back_btn,
             self.left_forward_btn,
-            self.left_home_btn,
             self.left_root_btn,
+            self.left_home_btn,
         ):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
@@ -504,8 +504,8 @@ class FileManagerWindow(QMainWindow):
             self.right_up_btn,
             self.right_back_btn,
             self.right_forward_btn,
-            self.right_home_btn,
             self.right_root_btn,
+            self.right_home_btn,
         ):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
