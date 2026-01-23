@@ -1,5 +1,7 @@
 import os, shutil
 from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtCore import QTimer
+from send2trash import send2trash
 from .utils import open_file
 
 
@@ -64,12 +66,24 @@ class FileActions:
             QMessageBox.warning(self.parent, "Error", str(e))
 
     def create_directory(self):
-        _, active_dir = self.get_active_view_and_path()
+        view, active_dir = self.get_active_view_and_path()
         new_dir = os.path.join(active_dir, "NewFolder")
         try:
             os.makedirs(new_dir, exist_ok=True)
+            # Find and select the newly created directory, then start editing
+            model = view.model()
+            # Give the file system a moment to update
+            QTimer.singleShot(100, lambda: self._start_rename_new_folder(view, model, new_dir))
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
+    
+    def _start_rename_new_folder(self, view, model, new_dir):
+        """Helper to find and edit the newly created folder."""
+        index = model.index(new_dir)
+        if index.isValid():
+            view.setCurrentIndex(index)
+            view.scrollTo(index)
+            view.edit(index)
 
     def launch_terminal(self):
         _, cwd = self.get_active_view_and_path()
@@ -84,3 +98,28 @@ class FileActions:
                 subprocess.Popen(["x-terminal-emulator"], cwd=cwd)
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
+
+    def delete_item(self):
+        view, _ = self.get_active_view_and_path()
+        index = view.currentIndex()
+        if not index.isValid():
+            return
+        path = view.model().filePath(index)
+        # Normalize the path to remove long path prefix and ensure correct format
+        path = os.path.normpath(path)
+        file_name = os.path.basename(path)
+        
+        # Confirm deletion
+        reply = QMessageBox.question(
+            self.parent,
+            "Move to Trash",
+            f"Move '{file_name}' to trash?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.Yes
+        )
+        
+        if reply == QMessageBox.Yes:
+            try:
+                send2trash(path)
+            except Exception as e:
+                QMessageBox.warning(self.parent, "Error", str(e))

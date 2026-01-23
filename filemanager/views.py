@@ -639,6 +639,10 @@ class FileManagerWindow(QMainWindow):
         # Add F7 keyboard shortcut for rename
         self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
         self.rename_shortcut.activated.connect(self.actions.rename_item)
+        
+        # Add Delete key shortcut for moving to trash
+        self.delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self)
+        self.delete_shortcut.activated.connect(self.actions.delete_item)
 
         # setup hot reload for QSS
         self.setup_hot_reload()
