@@ -43,3 +43,6 @@ be launching in the background which is bad. tell claude this.
 ***** SOLUTION *****:  there were multiple terminals open in VSC that had python dev.py in them
 THERE should only ever be one.
 -----
+
+left off here
+the zoom buttons look good for increasing/decreasing the font size.  however the icons next to them should change size as well.

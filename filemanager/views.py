@@ -390,11 +390,32 @@ class FileManagerWindow(QMainWindow):
         self.left_home_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_root_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_root_btn.setMaximumHeight(self.left_home_btn.maximumHeight())
+        
+        # Zoom buttons for left pane
+        self.left_zoom_in_btn = QPushButton("+")
+        self.left_zoom_in_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_zoom_in_btn.setToolTip("Zoom in")
+        self.left_zoom_out_btn = QPushButton("-")
+        self.left_zoom_out_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_zoom_out_btn.setToolTip("Zoom out")
+        self.left_zoom_in_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_zoom_in_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_zoom_out_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_zoom_out_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        
+        self.left_font_size = 10  # Default font size
+        
         self.left_up_btn.clicked.connect(self.on_left_up)
         self.left_back_btn.clicked.connect(self.on_left_back)
         self.left_forward_btn.clicked.connect(self.on_left_forward)
         self.left_home_btn.clicked.connect(self.on_left_home)
         self.left_root_btn.clicked.connect(self.on_left_root)
+        self.left_zoom_in_btn.clicked.connect(self.on_left_zoom_in)
+        self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
 
         left_path_layout = QHBoxLayout()
         left_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -413,6 +434,8 @@ class FileManagerWindow(QMainWindow):
         ):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
+        left_buttons_layout.addWidget(self.left_zoom_out_btn)
+        left_buttons_layout.addWidget(self.left_zoom_in_btn)
 
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
@@ -496,11 +519,32 @@ class FileManagerWindow(QMainWindow):
         self.right_home_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_root_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_root_btn.setMaximumHeight(self.right_home_btn.maximumHeight())
+        
+        # Zoom buttons for right pane
+        self.right_zoom_in_btn = QPushButton("+")
+        self.right_zoom_in_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_zoom_in_btn.setToolTip("Zoom in")
+        self.right_zoom_out_btn = QPushButton("-")
+        self.right_zoom_out_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_zoom_out_btn.setToolTip("Zoom out")
+        self.right_zoom_in_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_zoom_in_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_zoom_out_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_zoom_out_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        
+        self.right_font_size = 10  # Default font size
+        
         self.right_up_btn.clicked.connect(self.on_right_up)
         self.right_back_btn.clicked.connect(self.on_right_back)
         self.right_forward_btn.clicked.connect(self.on_right_forward)
         self.right_home_btn.clicked.connect(self.on_right_home)
         self.right_root_btn.clicked.connect(self.on_right_root)
+        self.right_zoom_in_btn.clicked.connect(self.on_right_zoom_in)
+        self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
 
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -519,6 +563,8 @@ class FileManagerWindow(QMainWindow):
         ):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
+        right_buttons_layout.addWidget(self.right_zoom_out_btn)
+        right_buttons_layout.addWidget(self.right_zoom_in_btn)
 
         right_layout = QVBoxLayout()
         right_layout.setContentsMargins(0, 0, 0, 0)
@@ -889,3 +935,38 @@ class FileManagerWindow(QMainWindow):
             self.set_right_root(
                 self.right_history[self.right_history_index], add_history=False
             )
+    
+    def on_left_zoom_in(self):
+        """Increase font size for left pane."""
+        self.left_font_size = min(self.left_font_size + 2, 24)
+        self._update_left_font()
+    
+    def on_left_zoom_out(self):
+        """Decrease font size for left pane."""
+        self.left_font_size = max(self.left_font_size - 2, 6)
+        self._update_left_font()
+    
+    def _update_left_font(self):
+        """Apply font size to left list view."""
+        from PySide6.QtGui import QFont
+        font = QFont()
+        font.setPointSize(self.left_font_size)
+        self.left_view.setFont(font)
+    
+    def on_right_zoom_in(self):
+        """Increase font size for right pane."""
+        self.right_font_size = min(self.right_font_size + 2, 24)
+        self._update_right_font()
+    
+    def on_right_zoom_out(self):
+        """Decrease font size for right pane."""
+        self.right_font_size = max(self.right_font_size - 2, 6)
+        self._update_right_font()
+    
+    def _update_right_font(self):
+        """Apply font size to right list view."""
+        from PySide6.QtGui import QFont
+        font = QFont()
+        font.setPointSize(self.right_font_size)
+        self.right_view.setFont(font)
+
