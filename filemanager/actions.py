@@ -10,11 +10,18 @@ class FileActions:
         self.parent = parent  # reference to FileManagerWindow
 
     def get_active_view_and_path(self):
-        view = (
-            self.parent.left_view
-            if self.parent.left_view.hasFocus()
-            else self.parent.right_view
-        )
+        # Use the last active view that was focused
+        if self.parent.last_active_view is not None:
+            view = self.parent.last_active_view
+        # Fallback to checking which view has a selection
+        elif self.parent.left_view.currentIndex().isValid():
+            view = self.parent.left_view
+        elif self.parent.right_view.currentIndex().isValid():
+            view = self.parent.right_view
+        else:
+            # Default to left view
+            view = self.parent.left_view
+            
         pathbar = (
             self.parent.left_pathbar
             if view == self.parent.left_view
@@ -51,6 +58,11 @@ class FileActions:
 
     def move_item(self):
         src_view, src_dir = self.get_active_view_and_path()
+        dst_view = (
+            self.parent.right_view
+            if src_view == self.parent.left_view
+            else self.parent.left_view
+        )
         dst_dir = (
             self.parent.right_pathbar.text()
             if src_view == self.parent.left_view
@@ -58,12 +70,50 @@ class FileActions:
         )
         index = src_view.currentIndex()
         if not index.isValid():
+            QMessageBox.warning(self.parent, "Error", "No item selected.")
             return
         src = src_view.model().filePath(index)
+        # Normalize paths to handle Windows long path prefixes
+        src = os.path.normpath(src)
+        dst_dir = os.path.normpath(dst_dir)
+        src_name = os.path.basename(src)
+        dst_path = os.path.join(dst_dir, src_name)
+        
+        # Don't move if source and destination are the same directory
+        if os.path.dirname(src) == dst_dir:
+            QMessageBox.warning(
+                self.parent,
+                "Error",
+                "Source and destination are the same folder."
+            )
+            return
+        
+        # Check if destination already exists
+        if os.path.exists(dst_path):
+            QMessageBox.warning(
+                self.parent, 
+                "Error", 
+                f"'{src_name}' already exists in the destination folder."
+            )
+            return
+        
         try:
             shutil.move(src, dst_dir)
+            # Clear selection in source view
+            src_view.clearSelection()
+            src_view.setCurrentIndex(src_view.model().index(-1, -1))
+            # Select the moved item in the destination view
+            QTimer.singleShot(100, lambda: self._select_item_in_view(dst_view, dst_path))
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
+    
+    def _select_item_in_view(self, view, item_path):
+        """Helper to select an item in a view by its path."""
+        model = view.model()
+        index = model.index(item_path)
+        if index.isValid():
+            view.setCurrentIndex(index)
+            view.scrollTo(index)
 
     def create_directory(self):
         view, active_dir = self.get_active_view_and_path()

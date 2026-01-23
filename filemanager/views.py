@@ -331,6 +331,9 @@ class FileManagerWindow(QMainWindow):
 
         style = self.style()
         self.start_dir = os.path.expanduser("~")
+        
+        # Track which view was last active
+        self.last_active_view = None
 
         # --- Left pane setup ---
         self.left_model = QFileSystemModel()
@@ -340,6 +343,7 @@ class FileManagerWindow(QMainWindow):
         self.left_view.setModel(self.left_model)
         self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
+        self.left_view.installEventFilter(self)
 
         self.left_pathbar = QLineEdit(self.start_dir)
         self.left_pathbar.returnPressed.connect(self.on_left_path_entered)
@@ -443,6 +447,7 @@ class FileManagerWindow(QMainWindow):
         self.right_view.setModel(self.right_model)
         self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
+        self.right_view.installEventFilter(self)
 
         self.right_pathbar = QLineEdit(self.start_dir)
         self.right_pathbar.returnPressed.connect(self.on_right_path_entered)
@@ -745,6 +750,15 @@ class FileManagerWindow(QMainWindow):
         """Save state on close"""
         self._save_window_state()
         super().closeEvent(event)
+    
+    def eventFilter(self, obj, event):
+        """Track which view was last active"""
+        if event.type() == QEvent.FocusIn:
+            if obj == self.left_view:
+                self.last_active_view = self.left_view
+            elif obj == self.right_view:
+                self.last_active_view = self.right_view
+        return super().eventFilter(obj, event)
 
     def on_left_path_entered(self):
         self.set_left_root(self.left_pathbar.text())
