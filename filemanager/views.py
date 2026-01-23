@@ -341,9 +341,11 @@ class FileManagerWindow(QMainWindow):
         self.left_model.setReadOnly(False)  # Allow renaming
         self.left_view = QListView()
         self.left_view.setModel(self.left_model)
+        self.left_view.setSelectionMode(QListView.SingleSelection)
         self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
         self.left_view.installEventFilter(self)
+        self.left_view.selectionModel().selectionChanged.connect(self.on_left_selection_changed)
 
         self.left_pathbar = QLineEdit(self.start_dir)
         self.left_pathbar.returnPressed.connect(self.on_left_path_entered)
@@ -445,9 +447,11 @@ class FileManagerWindow(QMainWindow):
         self.right_model.setReadOnly(False)  # Allow renaming
         self.right_view = QListView()
         self.right_view.setModel(self.right_model)
+        self.right_view.setSelectionMode(QListView.SingleSelection)
         self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
         self.right_view.installEventFilter(self)
+        self.right_view.selectionModel().selectionChanged.connect(self.on_right_selection_changed)
 
         self.right_pathbar = QLineEdit(self.start_dir)
         self.right_pathbar.returnPressed.connect(self.on_right_path_entered)
@@ -559,6 +563,7 @@ class FileManagerWindow(QMainWindow):
         self.copy_btn = QPushButton("Copy")
         self.move_btn = QPushButton("Move")
         self.mkdir_btn = QPushButton("New Dir")
+        self.newfile_btn = QPushButton("New File")
         self.term_btn = QPushButton("Terminal")
         button_style = """
         QPushButton {
@@ -576,6 +581,7 @@ class FileManagerWindow(QMainWindow):
             self.copy_btn,
             self.rename_btn,
             self.mkdir_btn,
+            self.newfile_btn,
             self.term_btn,
         ):
             btn.setStyleSheet(button_style)
@@ -639,6 +645,7 @@ class FileManagerWindow(QMainWindow):
         self.copy_btn.clicked.connect(self.actions.copy_item)
         self.move_btn.clicked.connect(self.actions.move_item)
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
+        self.newfile_btn.clicked.connect(self.actions.create_file)
         self.term_btn.clicked.connect(self.actions.launch_terminal)
 
         # Add F7 keyboard shortcut for rename
@@ -788,6 +795,11 @@ class FileManagerWindow(QMainWindow):
             self.set_left_root(path)
         else:
             open_file(path)
+    
+    def on_left_selection_changed(self, selected, deselected):
+        """Clear right selection when left gets selected."""
+        if selected.indexes():
+            self.right_view.clearSelection()
 
     def on_right_double_click(self, index):
         path = self.right_model.filePath(index)
@@ -795,6 +807,11 @@ class FileManagerWindow(QMainWindow):
             self.set_right_root(path)
         else:
             open_file(path)
+    
+    def on_right_selection_changed(self, selected, deselected):
+        """Clear left selection when right gets selected."""
+        if selected.indexes():
+            self.left_view.clearSelection()
 
     def on_left_home(self):
         home = os.path.expanduser("~")

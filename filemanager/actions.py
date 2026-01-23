@@ -134,6 +134,19 @@ class FileActions:
             view.setCurrentIndex(index)
             view.scrollTo(index)
             view.edit(index)
+    
+    def create_file(self):
+        view, active_dir = self.get_active_view_and_path()
+        new_file = os.path.join(active_dir, "NewFile.txt")
+        try:
+            # Create an empty file
+            open(new_file, 'a').close()
+            # Find and select the newly created file, then start editing
+            model = view.model()
+            # Give the file system a moment to update
+            QTimer.singleShot(100, lambda: self._start_rename_new_folder(view, model, new_file))
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
 
     def launch_terminal(self):
         _, cwd = self.get_active_view_and_path()
