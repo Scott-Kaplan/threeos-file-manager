@@ -154,11 +154,47 @@ class FileActions:
 
         try:
             if sys.platform.startswith("win"):
-                subprocess.Popen(["cmd.exe"], cwd=cwd)
+                # Use CREATE_NEW_CONSOLE to open in a new window
+                subprocess.Popen(["cmd.exe"], cwd=cwd, creationflags=subprocess.CREATE_NEW_CONSOLE)
             elif sys.platform.startswith("darwin"):
                 subprocess.Popen(["open", "-a", "Terminal", cwd])
             else:
                 subprocess.Popen(["x-terminal-emulator"], cwd=cwd)
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
+    
+    def launch_bash(self):
+        _, cwd = self.get_active_view_and_path()
+        import sys, subprocess, shutil
+
+        try:
+            if sys.platform.startswith("win"):
+                # Look specifically for git-bash.exe to get the traditional Git Bash window
+                git_bash_paths = [
+                    os.path.expanduser(r"~\AppData\Local\Programs\Git\git-bash.exe"),
+                    r"C:\Program Files\Git\git-bash.exe",
+                    r"C:\Program Files (x86)\Git\git-bash.exe",
+                ]
+                
+                # First check if git-bash.exe is in PATH
+                bash_exe = shutil.which("git-bash")
+                
+                # If not in PATH, check common installation locations
+                if not bash_exe:
+                    for path in git_bash_paths:
+                        if os.path.exists(path):
+                            bash_exe = path
+                            break
+                
+                if bash_exe:
+                    # Use --cd to set the working directory for git-bash.exe
+                    subprocess.Popen([bash_exe, "--cd=" + cwd])
+                else:
+                    QMessageBox.warning(self.parent, "Error", "Git Bash not found. Please install Git for Windows.")
+            elif sys.platform.startswith("darwin"):
+                subprocess.Popen(["open", "-a", "Terminal", cwd])
+            else:
+                subprocess.Popen(["bash"], cwd=cwd)
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 

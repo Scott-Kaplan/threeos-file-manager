@@ -564,7 +564,8 @@ class FileManagerWindow(QMainWindow):
         self.move_btn = QPushButton("Move")
         self.mkdir_btn = QPushButton("New Dir")
         self.newfile_btn = QPushButton("New File")
-        self.term_btn = QPushButton("Terminal")
+        self.term_btn = QPushButton("CMD")
+        self.bash_btn = QPushButton("Bash")
         button_style = """
         QPushButton {
             background-color: #2d89ef;
@@ -583,6 +584,7 @@ class FileManagerWindow(QMainWindow):
             self.mkdir_btn,
             self.newfile_btn,
             self.term_btn,
+            self.bash_btn,
         ):
             btn.setStyleSheet(button_style)
             btn.setMinimumHeight(40)
@@ -647,6 +649,7 @@ class FileManagerWindow(QMainWindow):
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.newfile_btn.clicked.connect(self.actions.create_file)
         self.term_btn.clicked.connect(self.actions.launch_terminal)
+        self.bash_btn.clicked.connect(self.actions.launch_bash)
 
         # Add F7 keyboard shortcut for rename
         self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
