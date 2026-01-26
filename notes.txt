@@ -45,5 +45,6 @@ THERE should only ever be one.
 git commit -a --allow-empty-message -m ""
 
 left off here
-add a button to hide/show dot files.
-add a button for diff
+* maybe add a button for diff
+* change format of timestamp to this
+(m)m / (d)d / yyyy (h)h:mm <am or pm>

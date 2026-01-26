@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
+    QStyle,
     QLineEdit,
     QListView,
     QSplitter,
@@ -36,6 +37,10 @@ THUMB_PRESS_COLOR = QColor(95, 95, 95, int(0.72 * 255))
 class MixedSortProxyModel(QSortFilterProxyModel):
     """Proxy model that sorts files and folders together instead of folders first."""
     
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.show_hidden = True  # Show hidden files by default
+    
     def lessThan(self, left, right):
         # Get the file system model
         source_model = self.sourceModel()
@@ -44,14 +49,28 @@ class MixedSortProxyModel(QSortFilterProxyModel):
         
         # Compare names case-insensitively
         return left_data.lower() < right_data.lower()
+    
+    def filterAcceptsRow(self, source_row, source_parent):
+        # Get the file system model
+        source_model = self.sourceModel()
+        index = source_model.index(source_row, 0, source_parent)
+        file_name = source_model.fileName(index)
+        
+        # Filter hidden files if show_hidden is False
+        if not self.show_hidden and file_name.startswith('.'):
+            return False
+        
+        return True
 
 
 class FileItemDelegate(QStyledItemDelegate):
     """Custom delegate to draw selection background with proper margins for scrollbar."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, model=None):
         super().__init__(parent)
         self.scrollbar_reserve = THUMB_WIDTH + THUMB_INSET  # Flush with scrollbar
+        self.show_timestamps = False
+        self.model = model
 
     def paint(self, painter, option, index):
         # Adjust the rect to leave space for the custom scrollbar
@@ -62,7 +81,42 @@ class FileItemDelegate(QStyledItemDelegate):
             option.rect.width() - self.scrollbar_reserve,
             option.rect.height(),
         )
+        
+        # Paint the base item
         super().paint(painter, adjusted_option, index)
+        
+        # If timestamps are enabled, paint the modification time on the right
+        if self.show_timestamps and self.model:
+            from PySide6.QtCore import Qt
+            from PySide6.QtGui import QColor
+            from PySide6.QtWidgets import QStyle
+            
+            # Get the source index from proxy model
+            source_index = index
+            if hasattr(index.model(), 'mapToSource'):
+                source_index = index.model().mapToSource(index)
+            
+            # Get file info from the source model
+            file_info = self.model.fileInfo(source_index)
+            if file_info:
+                modified = file_info.lastModified()
+                timestamp = modified.toString("yyyy-MM-dd HH:mm")
+                
+                # Draw timestamp on the right side
+                painter.save()
+                if option.state & QStyle.State_Selected:
+                    painter.setPen(QColor(0, 0, 0))  # Black text for selected items
+                else:
+                    painter.setPen(QColor(128, 128, 128))  # Gray text for normal items
+                
+                timestamp_rect = QRect(
+                    adjusted_option.rect.x(),
+                    adjusted_option.rect.y(),
+                    adjusted_option.rect.width() - 5,
+                    adjusted_option.rect.height()
+                )
+                painter.drawText(timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp)
+                painter.restore()
     
     def sizeHint(self, option, index):
         # Ensure items have adequate height for the editor with descenders
@@ -417,6 +471,28 @@ class FileManagerWindow(QMainWindow):
         self.left_root_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_root_btn.setMaximumHeight(self.left_home_btn.maximumHeight())
         
+        # Toggle timestamp button for left pane
+        self.left_toggle_timestamp_btn = QPushButton("T")
+        self.left_toggle_timestamp_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+        )
+        self.left_toggle_timestamp_btn.setToolTip("Toggle timestamps")
+        self.left_toggle_timestamp_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_toggle_timestamp_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_toggle_timestamp_btn.setCheckable(True)
+        self.left_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
+        
+        # Toggle dot files button for left pane
+        self.left_toggle_hidden_btn = QPushButton("•")
+        self.left_toggle_hidden_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_toggle_hidden_btn.setToolTip("Toggle hidden files")
+        self.left_toggle_hidden_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_toggle_hidden_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_toggle_hidden_btn.setCheckable(True)
+        self.left_toggle_hidden_btn.setChecked(True)  # Show hidden by default
+        
         # Zoom buttons for left pane
         self.left_zoom_in_btn = QPushButton("+")
         self.left_zoom_in_btn.setStyleSheet(
@@ -442,6 +518,8 @@ class FileManagerWindow(QMainWindow):
         self.left_root_btn.clicked.connect(self.on_left_root)
         self.left_zoom_in_btn.clicked.connect(self.on_left_zoom_in)
         self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
+        self.left_toggle_hidden_btn.clicked.connect(self.on_left_toggle_hidden)
+        self.left_toggle_timestamp_btn.clicked.connect(self.on_left_toggle_timestamp)
 
         left_path_layout = QHBoxLayout()
         left_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -460,6 +538,8 @@ class FileManagerWindow(QMainWindow):
         ):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
+        left_buttons_layout.addWidget(self.left_toggle_timestamp_btn)
+        left_buttons_layout.addWidget(self.left_toggle_hidden_btn)
         left_buttons_layout.addWidget(self.left_zoom_out_btn)
         left_buttons_layout.addWidget(self.left_zoom_in_btn)
 
@@ -474,7 +554,8 @@ class FileManagerWindow(QMainWindow):
         left_top_pad.setStyleSheet("background: transparent; border: none;")
         left_layout.addWidget(left_top_pad)
 
-        self.left_view.setItemDelegate(FileItemDelegate(self.left_view))
+        self.left_delegate = FileItemDelegate(self.left_view, self.left_model)
+        self.left_view.setItemDelegate(self.left_delegate)
         self.left_view.setFrameShape(QListView.NoFrame)
         self.left_view.setStyleSheet(
             "QListView { background: transparent; border: none; outline: none; }"
@@ -554,6 +635,28 @@ class FileManagerWindow(QMainWindow):
         self.right_root_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_root_btn.setMaximumHeight(self.right_home_btn.maximumHeight())
         
+        # Toggle timestamp button for right pane
+        self.right_toggle_timestamp_btn = QPushButton("T")
+        self.right_toggle_timestamp_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+        )
+        self.right_toggle_timestamp_btn.setToolTip("Toggle timestamps")
+        self.right_toggle_timestamp_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_toggle_timestamp_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_toggle_timestamp_btn.setCheckable(True)
+        self.right_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
+        
+        # Toggle dot files button for right pane
+        self.right_toggle_hidden_btn = QPushButton("•")
+        self.right_toggle_hidden_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_toggle_hidden_btn.setToolTip("Toggle hidden files")
+        self.right_toggle_hidden_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_toggle_hidden_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_toggle_hidden_btn.setCheckable(True)
+        self.right_toggle_hidden_btn.setChecked(True)  # Show hidden by default
+        
         # Zoom buttons for right pane
         self.right_zoom_in_btn = QPushButton("+")
         self.right_zoom_in_btn.setStyleSheet(
@@ -579,6 +682,8 @@ class FileManagerWindow(QMainWindow):
         self.right_root_btn.clicked.connect(self.on_right_root)
         self.right_zoom_in_btn.clicked.connect(self.on_right_zoom_in)
         self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
+        self.right_toggle_hidden_btn.clicked.connect(self.on_right_toggle_hidden)
+        self.right_toggle_timestamp_btn.clicked.connect(self.on_right_toggle_timestamp)
 
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -597,6 +702,8 @@ class FileManagerWindow(QMainWindow):
         ):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
+        right_buttons_layout.addWidget(self.right_toggle_timestamp_btn)
+        right_buttons_layout.addWidget(self.right_toggle_hidden_btn)
         right_buttons_layout.addWidget(self.right_zoom_out_btn)
         right_buttons_layout.addWidget(self.right_zoom_in_btn)
 
@@ -611,7 +718,8 @@ class FileManagerWindow(QMainWindow):
         right_top_pad.setStyleSheet("background: transparent; border: none;")
         right_layout.addWidget(right_top_pad)
 
-        self.right_view.setItemDelegate(FileItemDelegate(self.right_view))
+        self.right_delegate = FileItemDelegate(self.right_view, self.right_model)
+        self.right_view.setItemDelegate(self.right_delegate)
         self.right_view.setFrameShape(QListView.NoFrame)
         self.right_view.setStyleSheet(
             "QListView { background: transparent; border: none; outline: none; }"
@@ -984,6 +1092,16 @@ class FileManagerWindow(QMainWindow):
         self.left_font_size = max(self.left_font_size - 2, 6)
         self._update_left_font()
     
+    def on_left_toggle_hidden(self):
+        """Toggle visibility of hidden files in left pane."""
+        self.left_proxy.show_hidden = self.left_toggle_hidden_btn.isChecked()
+        self.left_proxy.invalidateFilter()
+    
+    def on_left_toggle_timestamp(self):
+        """Toggle timestamp display in left pane."""
+        self.left_delegate.show_timestamps = self.left_toggle_timestamp_btn.isChecked()
+        self.left_view.viewport().update()
+    
     def _update_left_font(self):
         """Apply font size to left list view."""
         from PySide6.QtGui import QFont
@@ -1004,6 +1122,16 @@ class FileManagerWindow(QMainWindow):
         """Decrease font size for right pane."""
         self.right_font_size = max(self.right_font_size - 2, 6)
         self._update_right_font()
+    
+    def on_right_toggle_hidden(self):
+        """Toggle visibility of hidden files in right pane."""
+        self.right_proxy.show_hidden = self.right_toggle_hidden_btn.isChecked()
+        self.right_proxy.invalidateFilter()
+    
+    def on_right_toggle_timestamp(self):
+        """Toggle timestamp display in right pane."""
+        self.right_delegate.show_timestamps = self.right_toggle_timestamp_btn.isChecked()
+        self.right_view.viewport().update()
     
     def _update_right_font(self):
         """Apply font size to right list view."""
