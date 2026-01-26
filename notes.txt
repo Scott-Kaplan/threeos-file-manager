@@ -46,3 +46,4 @@ git commit -a --allow-empty-message -m ""
 
 left off here
 add a button to hide/show dot files.
+add a button for diff

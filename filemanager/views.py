@@ -1,8 +1,8 @@
 import os
 import json
 from pathlib import Path
-from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer, QSortFilterProxyModel
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor, QKeySequence, QShortcut
+from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer, QSortFilterProxyModel, QFileInfo
+from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor, QKeySequence, QShortcut, QIcon
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -17,6 +17,8 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QStyledItemDelegate,
     QApplication,
+    QMenu,
+    QFileIconProvider,
 )
 
 from .utils import open_file
@@ -336,6 +338,9 @@ class FileManagerWindow(QMainWindow):
 
         # Restore window geometry from last session
         self._restore_window_state()
+        
+        # Try to load VS Code icon
+        self._vscode_icon = self._get_vscode_icon()
 
         # Setup timer to save window state periodically
         self._save_timer = QTimer()
@@ -361,6 +366,8 @@ class FileManagerWindow(QMainWindow):
         self.left_view = QListView()
         self.left_view.setModel(self.left_proxy)
         self.left_view.setSelectionMode(QListView.SingleSelection)
+        self.left_view.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.left_view.customContextMenuRequested.connect(self.on_left_context_menu)
         self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
         self.left_view.installEventFilter(self)
@@ -496,6 +503,8 @@ class FileManagerWindow(QMainWindow):
         self.right_view = QListView()
         self.right_view.setModel(self.right_proxy)
         self.right_view.setSelectionMode(QListView.SingleSelection)
+        self.right_view.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.right_view.customContextMenuRequested.connect(self.on_right_context_menu)
         self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
         self.right_view.installEventFilter(self)
@@ -1006,4 +1015,140 @@ class FileManagerWindow(QMainWindow):
         # Scale icon size proportionally with font size
         icon_size = int(self.right_font_size * 1.8)
         self.right_view.setIconSize(QSize(icon_size, icon_size))
+    
+    def _get_vscode_icon(self):
+        """Try to load the VS Code icon from the installation directory."""
+        import sys
+        
+        if sys.platform.startswith("win"):
+            vscode_paths = [
+                os.path.expanduser(r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"),
+                r"C:\Program Files\Microsoft VS Code\Code.exe",
+                r"C:\Program Files (x86)\Microsoft VS Code\Code.exe",
+            ]
+            for vscode_path in vscode_paths:
+                if os.path.exists(vscode_path):
+                    # Use QFileIconProvider to properly extract the icon from the executable
+                    icon_provider = QFileIconProvider()
+                    file_info = QFileInfo(vscode_path)
+                    icon = icon_provider.icon(file_info)
+                    if not icon.isNull():
+                        return icon
+        elif sys.platform.startswith("darwin"):
+            vscode_path = "/Applications/Visual Studio Code.app"
+            if os.path.exists(vscode_path):
+                icon_provider = QFileIconProvider()
+                file_info = QFileInfo(vscode_path)
+                icon = icon_provider.icon(file_info)
+                if not icon.isNull():
+                    return icon
+        
+        # Fallback to a standard icon
+        return self.style().standardIcon(QStyle.SP_FileDialogDetailedView)
+    
+    def on_left_context_menu(self, position):
+        """Show context menu for left pane."""
+        index = self.left_view.indexAt(position)
+        
+        menu = QMenu()
+        
+        if index.isValid():
+            # Context menu for a selected item
+            source_index = self.left_proxy.mapToSource(index)
+            path = self.left_model.filePath(source_index)
+            is_dir = os.path.isdir(path)
+            
+            # Make sure item is selected when right-clicking
+            self.left_view.setCurrentIndex(index)
+            
+            rename_action = menu.addAction("Rename")
+            rename_action.triggered.connect(self.actions.rename_item)
+            
+            menu.addSeparator()
+            
+            vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
+            vscode_action.triggered.connect(self.actions.open_with_vscode)
+            
+            menu.addSeparator()
+            
+            copy_action = menu.addAction("Copy to Other Pane")
+            copy_action.triggered.connect(self.actions.copy_item)
+            
+            move_action = menu.addAction("Move to Other Pane")
+            move_action.triggered.connect(self.actions.move_item)
+            
+            menu.addSeparator()
+            
+            delete_action = menu.addAction("Delete")
+            delete_action.triggered.connect(self.actions.delete_item)
+        else:
+            # Context menu for empty space
+            new_dir_action = menu.addAction("New Directory")
+            new_dir_action.triggered.connect(self.actions.create_directory)
+            
+            new_file_action = menu.addAction("New File")
+            new_file_action.triggered.connect(self.actions.create_file)
+            
+            menu.addSeparator()
+            
+            cmd_action = menu.addAction("Open CMD Here")
+            cmd_action.triggered.connect(self.actions.launch_terminal)
+            
+            bash_action = menu.addAction("Open Bash Here")
+            bash_action.triggered.connect(self.actions.launch_bash)
+        
+        menu.exec(self.left_view.viewport().mapToGlobal(position))
+    
+    def on_right_context_menu(self, position):
+        """Show context menu for right pane."""
+        index = self.right_view.indexAt(position)
+        
+        menu = QMenu()
+        
+        if index.isValid():
+            # Context menu for a selected item
+            source_index = self.right_proxy.mapToSource(index)
+            path = self.right_model.filePath(source_index)
+            is_dir = os.path.isdir(path)
+            
+            # Make sure item is selected when right-clicking
+            self.right_view.setCurrentIndex(index)
+            
+            rename_action = menu.addAction("Rename")
+            rename_action.triggered.connect(self.actions.rename_item)
+            
+            menu.addSeparator()
+            
+            vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
+            vscode_action.triggered.connect(self.actions.open_with_vscode)
+            
+            menu.addSeparator()
+            
+            copy_action = menu.addAction("Copy to Other Pane")
+            copy_action.triggered.connect(self.actions.copy_item)
+            
+            move_action = menu.addAction("Move to Other Pane")
+            move_action.triggered.connect(self.actions.move_item)
+            
+            menu.addSeparator()
+            
+            delete_action = menu.addAction("Delete")
+            delete_action.triggered.connect(self.actions.delete_item)
+        else:
+            # Context menu for empty space
+            new_dir_action = menu.addAction("New Directory")
+            new_dir_action.triggered.connect(self.actions.create_directory)
+            
+            new_file_action = menu.addAction("New File")
+            new_file_action.triggered.connect(self.actions.create_file)
+            
+            menu.addSeparator()
+            
+            cmd_action = menu.addAction("Open CMD Here")
+            cmd_action.triggered.connect(self.actions.launch_terminal)
+            
+            bash_action = menu.addAction("Open Bash Here")
+            bash_action.triggered.connect(self.actions.launch_bash)
+        
+        menu.exec(self.right_view.viewport().mapToGlobal(position))
 

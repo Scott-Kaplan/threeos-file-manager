@@ -242,3 +242,41 @@ class FileActions:
                 send2trash(path)
             except Exception as e:
                 QMessageBox.warning(self.parent, "Error", str(e))
+    
+    def open_with_vscode(self):
+        view, _ = self.get_active_view_and_path()
+        index = view.currentIndex()
+        if not index.isValid():
+            return
+        path = self._get_file_path(view, index)
+        path = os.path.normpath(path)
+        
+        import sys, subprocess, shutil
+        
+        try:
+            # Try to find VS Code executable
+            vscode_exe = shutil.which("code")
+            
+            if not vscode_exe:
+                # Check common installation paths
+                if sys.platform.startswith("win"):
+                    vscode_paths = [
+                        os.path.expanduser(r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"),
+                        r"C:\Program Files\Microsoft VS Code\Code.exe",
+                        r"C:\Program Files (x86)\Microsoft VS Code\Code.exe",
+                    ]
+                    for vscode_path in vscode_paths:
+                        if os.path.exists(vscode_path):
+                            vscode_exe = vscode_path
+                            break
+                elif sys.platform.startswith("darwin"):
+                    vscode_exe = "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
+                    if not os.path.exists(vscode_exe):
+                        vscode_exe = None
+            
+            if vscode_exe:
+                subprocess.Popen([vscode_exe, path])
+            else:
+                QMessageBox.warning(self.parent, "Error", "Visual Studio Code not found. Please install VS Code or ensure 'code' is in PATH.")
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
