@@ -949,9 +949,13 @@ class FileManagerWindow(QMainWindow):
     def _update_left_font(self):
         """Apply font size to left list view."""
         from PySide6.QtGui import QFont
+        from PySide6.QtCore import QSize
         font = QFont()
         font.setPointSize(self.left_font_size)
         self.left_view.setFont(font)
+        # Scale icon size proportionally with font size
+        icon_size = int(self.left_font_size * 1.8)
+        self.left_view.setIconSize(QSize(icon_size, icon_size))
     
     def on_right_zoom_in(self):
         """Increase font size for right pane."""
@@ -966,7 +970,11 @@ class FileManagerWindow(QMainWindow):
     def _update_right_font(self):
         """Apply font size to right list view."""
         from PySide6.QtGui import QFont
+        from PySide6.QtCore import QSize
         font = QFont()
         font.setPointSize(self.right_font_size)
         self.right_view.setFont(font)
+        # Scale icon size proportionally with font size
+        icon_size = int(self.right_font_size * 1.8)
+        self.right_view.setIconSize(QSize(icon_size, icon_size))
 
