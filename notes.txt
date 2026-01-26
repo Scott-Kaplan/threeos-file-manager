@@ -1,7 +1,5 @@
 pyinstaller --onefile --windowed dev.py
 
-git commit -a --allow-empty-message -m ""
-
 # to run on ubuntu
 source .venv/bin.activate or source .venv/bin/activate
 python dev.py
@@ -44,5 +42,7 @@ be launching in the background which is bad. tell claude this.
 THERE should only ever be one.
 -----
 
+git commit -a --allow-empty-message -m ""
+
 left off here
-the zoom buttons look good for increasing/decreasing the font size.  however the icons next to them should change size as well.
+add a button to hide/show dot files.

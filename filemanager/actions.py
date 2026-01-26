@@ -8,6 +8,27 @@ from .utils import open_file
 class FileActions:
     def __init__(self, parent):
         self.parent = parent  # reference to FileManagerWindow
+    
+    def _get_file_path(self, view, index):
+        """Helper to get file path from index, handling proxy models."""
+        model = view.model()
+        # Check if this is a proxy model
+        if hasattr(model, 'mapToSource'):
+            source_index = model.mapToSource(index)
+            source_model = model.sourceModel()
+            return source_model.filePath(source_index)
+        else:
+            return model.filePath(index)
+    
+    def _get_model_index(self, view, path):
+        """Helper to get model index from path, handling proxy models."""
+        model = view.model()
+        if hasattr(model, 'mapFromSource'):
+            source_model = model.sourceModel()
+            source_index = source_model.index(path)
+            return model.mapFromSource(source_index)
+        else:
+            return model.index(path)
 
     def get_active_view_and_path(self):
         # Use the last active view that was focused
@@ -47,7 +68,7 @@ class FileActions:
         index = src_view.currentIndex()
         if not index.isValid():
             return
-        src = src_view.model().filePath(index)
+        src = self._get_file_path(src_view, index)
         try:
             if os.path.isdir(src):
                 shutil.copytree(src, os.path.join(dst_dir, os.path.basename(src)))
@@ -72,7 +93,7 @@ class FileActions:
         if not index.isValid():
             QMessageBox.warning(self.parent, "Error", "No item selected.")
             return
-        src = src_view.model().filePath(index)
+        src = self._get_file_path(src_view, index)
         # Normalize paths to handle Windows long path prefixes
         src = os.path.normpath(src)
         dst_dir = os.path.normpath(dst_dir)
@@ -109,8 +130,7 @@ class FileActions:
     
     def _select_item_in_view(self, view, item_path):
         """Helper to select an item in a view by its path."""
-        model = view.model()
-        index = model.index(item_path)
+        index = self._get_model_index(view, item_path)
         if index.isValid():
             view.setCurrentIndex(index)
             view.scrollTo(index)
@@ -129,7 +149,7 @@ class FileActions:
     
     def _start_rename_new_folder(self, view, model, new_dir):
         """Helper to find and edit the newly created folder."""
-        index = model.index(new_dir)
+        index = self._get_model_index(view, new_dir)
         if index.isValid():
             view.setCurrentIndex(index)
             view.scrollTo(index)
@@ -203,7 +223,7 @@ class FileActions:
         index = view.currentIndex()
         if not index.isValid():
             return
-        path = view.model().filePath(index)
+        path = self._get_file_path(view, index)
         # Normalize the path to remove long path prefix and ensure correct format
         path = os.path.normpath(path)
         file_name = os.path.basename(path)

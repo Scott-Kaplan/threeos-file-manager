@@ -1,7 +1,7 @@
 import os
 import json
 from pathlib import Path
-from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer
+from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer, QSortFilterProxyModel
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -29,6 +29,19 @@ THUMB_INSET = 2
 THUMB_COLOR = QColor(120, 120, 120, int(0.42 * 255))
 THUMB_HOVER_COLOR = QColor(110, 110, 110, int(0.56 * 255))
 THUMB_PRESS_COLOR = QColor(95, 95, 95, int(0.72 * 255))
+
+
+class MixedSortProxyModel(QSortFilterProxyModel):
+    """Proxy model that sorts files and folders together instead of folders first."""
+    
+    def lessThan(self, left, right):
+        # Get the file system model
+        source_model = self.sourceModel()
+        left_data = source_model.fileName(left)
+        right_data = source_model.fileName(right)
+        
+        # Compare names case-insensitively
+        return left_data.lower() < right_data.lower()
 
 
 class FileItemDelegate(QStyledItemDelegate):
@@ -339,8 +352,14 @@ class FileManagerWindow(QMainWindow):
         self.left_model = QFileSystemModel()
         self.left_model.setRootPath("")
         self.left_model.setReadOnly(False)  # Allow renaming
+        
+        # Use proxy model to sort files and folders together
+        self.left_proxy = MixedSortProxyModel()
+        self.left_proxy.setSourceModel(self.left_model)
+        self.left_proxy.sort(0, Qt.AscendingOrder)
+        
         self.left_view = QListView()
-        self.left_view.setModel(self.left_model)
+        self.left_view.setModel(self.left_proxy)
         self.left_view.setSelectionMode(QListView.SingleSelection)
         self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
@@ -468,8 +487,14 @@ class FileManagerWindow(QMainWindow):
         self.right_model = QFileSystemModel()
         self.right_model.setRootPath("")
         self.right_model.setReadOnly(False)  # Allow renaming
+        
+        # Use proxy model to sort files and folders together
+        self.right_proxy = MixedSortProxyModel()
+        self.right_proxy.setSourceModel(self.right_model)
+        self.right_proxy.sort(0, Qt.AscendingOrder)
+        
         self.right_view = QListView()
-        self.right_view.setModel(self.right_model)
+        self.right_view.setModel(self.right_proxy)
         self.right_view.setSelectionMode(QListView.SingleSelection)
         self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
@@ -714,7 +739,7 @@ class FileManagerWindow(QMainWindow):
             # Normalize path separators to OS standard
             path = os.path.normpath(path)
             self.left_pathbar.setText(path)
-            self.left_view.setRootIndex(self.left_model.index(path))
+            self.left_view.setRootIndex(self.left_proxy.mapFromSource(self.left_model.index(path)))
             if add_history:
                 self.left_history = getattr(self, "left_history", [self.start_dir])
                 self.left_history_index = getattr(self, "left_history_index", 0)
@@ -727,7 +752,7 @@ class FileManagerWindow(QMainWindow):
             # Normalize path separators to OS standard
             path = os.path.normpath(path)
             self.right_pathbar.setText(path)
-            self.right_view.setRootIndex(self.right_model.index(path))
+            self.right_view.setRootIndex(self.right_proxy.mapFromSource(self.right_model.index(path)))
             if add_history:
                 self.right_history = getattr(self, "right_history", [self.start_dir])
                 self.right_history_index = getattr(self, "right_history_index", 0)
@@ -839,7 +864,9 @@ class FileManagerWindow(QMainWindow):
         QTimer.singleShot(800, lambda: self.right_copy_btn.setIcon(original_icon))
 
     def on_left_double_click(self, index):
-        path = self.left_model.filePath(index)
+        # Map proxy index to source model index
+        source_index = self.left_proxy.mapToSource(index)
+        path = self.left_model.filePath(source_index)
         if os.path.isdir(path):
             self.set_left_root(path)
         else:
@@ -851,7 +878,9 @@ class FileManagerWindow(QMainWindow):
             self.right_view.clearSelection()
 
     def on_right_double_click(self, index):
-        path = self.right_model.filePath(index)
+        # Map proxy index to source model index
+        source_index = self.right_proxy.mapToSource(index)
+        path = self.right_model.filePath(source_index)
         if os.path.isdir(path):
             self.set_right_root(path)
         else:
