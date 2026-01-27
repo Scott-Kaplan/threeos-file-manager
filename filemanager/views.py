@@ -100,7 +100,7 @@ class FileItemDelegate(QStyledItemDelegate):
             file_info = self.model.fileInfo(source_index)
             if file_info:
                 modified = file_info.lastModified()
-                timestamp = modified.toString("yyyy-MM-dd HH:mm")
+                timestamp = modified.toString("M/d/yyyy h:mmap")
                 
                 # Draw timestamp on the right side
                 painter.save()

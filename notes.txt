@@ -46,5 +46,3 @@ git commit -a --allow-empty-message -m ""
 
 left off here
 * maybe add a button for diff
-* change format of timestamp to this
-(m)m / (d)d / yyyy (h)h:mm <am or pm>
