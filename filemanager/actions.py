@@ -8,22 +8,22 @@ from .utils import open_file
 class FileActions:
     def __init__(self, parent):
         self.parent = parent  # reference to FileManagerWindow
-    
+
     def _get_file_path(self, view, index):
         """Helper to get file path from index, handling proxy models."""
         model = view.model()
         # Check if this is a proxy model
-        if hasattr(model, 'mapToSource'):
+        if hasattr(model, "mapToSource"):
             source_index = model.mapToSource(index)
             source_model = model.sourceModel()
             return source_model.filePath(source_index)
         else:
             return model.filePath(index)
-    
+
     def _get_model_index(self, view, path):
         """Helper to get model index from path, handling proxy models."""
         model = view.model()
-        if hasattr(model, 'mapFromSource'):
+        if hasattr(model, "mapFromSource"):
             source_model = model.sourceModel()
             source_index = source_model.index(path)
             return model.mapFromSource(source_index)
@@ -42,7 +42,7 @@ class FileActions:
         else:
             # Default to left view
             view = self.parent.left_view
-            
+
         pathbar = (
             self.parent.left_pathbar
             if view == self.parent.left_view
@@ -99,35 +99,35 @@ class FileActions:
         dst_dir = os.path.normpath(dst_dir)
         src_name = os.path.basename(src)
         dst_path = os.path.join(dst_dir, src_name)
-        
+
         # Don't move if source and destination are the same directory
         if os.path.dirname(src) == dst_dir:
             QMessageBox.warning(
-                self.parent,
-                "Error",
-                "Source and destination are the same folder."
+                self.parent, "Error", "Source and destination are the same folder."
             )
             return
-        
+
         # Check if destination already exists
         if os.path.exists(dst_path):
             QMessageBox.warning(
-                self.parent, 
-                "Error", 
-                f"'{src_name}' already exists in the destination folder."
+                self.parent,
+                "Error",
+                f"'{src_name}' already exists in the destination folder.",
             )
             return
-        
+
         try:
             shutil.move(src, dst_dir)
             # Clear selection in source view
             src_view.clearSelection()
             src_view.setCurrentIndex(src_view.model().index(-1, -1))
             # Select the moved item in the destination view
-            QTimer.singleShot(100, lambda: self._select_item_in_view(dst_view, dst_path))
+            QTimer.singleShot(
+                100, lambda: self._select_item_in_view(dst_view, dst_path)
+            )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
-    
+
     def _select_item_in_view(self, view, item_path):
         """Helper to select an item in a view by its path."""
         index = self._get_model_index(view, item_path)
@@ -143,10 +143,12 @@ class FileActions:
             # Find and select the newly created directory, then start editing
             model = view.model()
             # Give the file system a moment to update
-            QTimer.singleShot(100, lambda: self._start_rename_new_folder(view, model, new_dir))
+            QTimer.singleShot(
+                100, lambda: self._start_rename_new_folder(view, model, new_dir)
+            )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
-    
+
     def _start_rename_new_folder(self, view, model, new_dir):
         """Helper to find and edit the newly created folder."""
         index = self._get_model_index(view, new_dir)
@@ -154,17 +156,19 @@ class FileActions:
             view.setCurrentIndex(index)
             view.scrollTo(index)
             view.edit(index)
-    
+
     def create_file(self):
         view, active_dir = self.get_active_view_and_path()
         new_file = os.path.join(active_dir, "NewFile.txt")
         try:
             # Create an empty file
-            open(new_file, 'a').close()
+            open(new_file, "a").close()
             # Find and select the newly created file, then start editing
             model = view.model()
             # Give the file system a moment to update
-            QTimer.singleShot(100, lambda: self._start_rename_new_folder(view, model, new_file))
+            QTimer.singleShot(
+                100, lambda: self._start_rename_new_folder(view, model, new_file)
+            )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 
@@ -175,14 +179,16 @@ class FileActions:
         try:
             if sys.platform.startswith("win"):
                 # Use CREATE_NEW_CONSOLE to open in a new window
-                subprocess.Popen(["cmd.exe"], cwd=cwd, creationflags=subprocess.CREATE_NEW_CONSOLE)
+                subprocess.Popen(
+                    ["cmd.exe"], cwd=cwd, creationflags=subprocess.CREATE_NEW_CONSOLE
+                )
             elif sys.platform.startswith("darwin"):
                 subprocess.Popen(["open", "-a", "Terminal", cwd])
             else:
                 subprocess.Popen(["x-terminal-emulator"], cwd=cwd)
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
-    
+
     def launch_bash(self):
         _, cwd = self.get_active_view_and_path()
         import sys, subprocess, shutil
@@ -195,22 +201,26 @@ class FileActions:
                     r"C:\Program Files\Git\git-bash.exe",
                     r"C:\Program Files (x86)\Git\git-bash.exe",
                 ]
-                
+
                 # First check if git-bash.exe is in PATH
                 bash_exe = shutil.which("git-bash")
-                
+
                 # If not in PATH, check common installation locations
                 if not bash_exe:
                     for path in git_bash_paths:
                         if os.path.exists(path):
                             bash_exe = path
                             break
-                
+
                 if bash_exe:
                     # Use --cd to set the working directory for git-bash.exe
                     subprocess.Popen([bash_exe, "--cd=" + cwd])
                 else:
-                    QMessageBox.warning(self.parent, "Error", "Git Bash not found. Please install Git for Windows.")
+                    QMessageBox.warning(
+                        self.parent,
+                        "Error",
+                        "Git Bash not found. Please install Git for Windows.",
+                    )
             elif sys.platform.startswith("darwin"):
                 subprocess.Popen(["open", "-a", "Terminal", cwd])
             else:
@@ -227,22 +237,22 @@ class FileActions:
         # Normalize the path to remove long path prefix and ensure correct format
         path = os.path.normpath(path)
         file_name = os.path.basename(path)
-        
+
         # Confirm deletion
         reply = QMessageBox.question(
             self.parent,
             "Move to Trash",
             f"Move '{file_name}' to trash?",
             QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.Yes
+            QMessageBox.Yes,
         )
-        
+
         if reply == QMessageBox.Yes:
             try:
                 send2trash(path)
             except Exception as e:
                 QMessageBox.warning(self.parent, "Error", str(e))
-    
+
     def open_with_vscode(self):
         view, _ = self.get_active_view_and_path()
         index = view.currentIndex()
@@ -250,18 +260,20 @@ class FileActions:
             return
         path = self._get_file_path(view, index)
         path = os.path.normpath(path)
-        
+
         import sys, subprocess, shutil
-        
+
         try:
             # Try to find VS Code executable
             vscode_exe = shutil.which("code")
-            
+
             if not vscode_exe:
                 # Check common installation paths
                 if sys.platform.startswith("win"):
                     vscode_paths = [
-                        os.path.expanduser(r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"),
+                        os.path.expanduser(
+                            r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"
+                        ),
                         r"C:\Program Files\Microsoft VS Code\Code.exe",
                         r"C:\Program Files (x86)\Microsoft VS Code\Code.exe",
                     ]
@@ -273,10 +285,14 @@ class FileActions:
                     vscode_exe = "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
                     if not os.path.exists(vscode_exe):
                         vscode_exe = None
-            
+
             if vscode_exe:
                 subprocess.Popen([vscode_exe, path])
             else:
-                QMessageBox.warning(self.parent, "Error", "Visual Studio Code not found. Please install VS Code or ensure 'code' is in PATH.")
+                QMessageBox.warning(
+                    self.parent,
+                    "Error",
+                    "Visual Studio Code not found. Please install VS Code or ensure 'code' is in PATH.",
+                )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))

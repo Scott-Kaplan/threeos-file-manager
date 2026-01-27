@@ -1,8 +1,26 @@
 import os
 import json
 from pathlib import Path
-from PySide6.QtCore import Qt, QRect, QEvent, QPoint, QFileSystemWatcher, QTimer, QSortFilterProxyModel, QFileInfo
-from PySide6.QtGui import QColor, QPainter, QPaintEvent, QMouseEvent, QCursor, QKeySequence, QShortcut, QIcon
+from PySide6.QtCore import (
+    Qt,
+    QRect,
+    QEvent,
+    QPoint,
+    QFileSystemWatcher,
+    QTimer,
+    QSortFilterProxyModel,
+    QFileInfo,
+)
+from PySide6.QtGui import (
+    QColor,
+    QPainter,
+    QPaintEvent,
+    QMouseEvent,
+    QCursor,
+    QKeySequence,
+    QShortcut,
+    QIcon,
+)
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -36,30 +54,30 @@ THUMB_PRESS_COLOR = QColor(95, 95, 95, int(0.72 * 255))
 
 class MixedSortProxyModel(QSortFilterProxyModel):
     """Proxy model that sorts files and folders together instead of folders first."""
-    
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.show_hidden = True  # Show hidden files by default
-    
+
     def lessThan(self, left, right):
         # Get the file system model
         source_model = self.sourceModel()
         left_data = source_model.fileName(left)
         right_data = source_model.fileName(right)
-        
+
         # Compare names case-insensitively
         return left_data.lower() < right_data.lower()
-    
+
     def filterAcceptsRow(self, source_row, source_parent):
         # Get the file system model
         source_model = self.sourceModel()
         index = source_model.index(source_row, 0, source_parent)
         file_name = source_model.fileName(index)
-        
+
         # Filter hidden files if show_hidden is False
-        if not self.show_hidden and file_name.startswith('.'):
+        if not self.show_hidden and file_name.startswith("."):
             return False
-        
+
         return True
 
 
@@ -81,50 +99,52 @@ class FileItemDelegate(QStyledItemDelegate):
             option.rect.width() - self.scrollbar_reserve,
             option.rect.height(),
         )
-        
+
         # Paint the base item
         super().paint(painter, adjusted_option, index)
-        
+
         # If timestamps are enabled, paint the modification time on the right
         if self.show_timestamps and self.model:
             from PySide6.QtCore import Qt
             from PySide6.QtGui import QColor
             from PySide6.QtWidgets import QStyle
-            
+
             # Get the source index from proxy model
             source_index = index
-            if hasattr(index.model(), 'mapToSource'):
+            if hasattr(index.model(), "mapToSource"):
                 source_index = index.model().mapToSource(index)
-            
+
             # Get file info from the source model
             file_info = self.model.fileInfo(source_index)
             if file_info:
                 modified = file_info.lastModified()
                 timestamp = modified.toString("M/d/yyyy h:mmap")
-                
+
                 # Draw timestamp on the right side
                 painter.save()
                 if option.state & QStyle.State_Selected:
                     painter.setPen(QColor(0, 0, 0))  # Black text for selected items
                 else:
                     painter.setPen(QColor(128, 128, 128))  # Gray text for normal items
-                
+
                 timestamp_rect = QRect(
                     adjusted_option.rect.x(),
                     adjusted_option.rect.y(),
                     adjusted_option.rect.width() - 5,
-                    adjusted_option.rect.height()
+                    adjusted_option.rect.height(),
                 )
-                painter.drawText(timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp)
+                painter.drawText(
+                    timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp
+                )
                 painter.restore()
-    
+
     def sizeHint(self, option, index):
         # Ensure items have adequate height for the editor with descenders
         size = super().sizeHint(option, index)
         if size.height() < 36:
             size.setHeight(36)
         return size
-    
+
     def createEditor(self, parent, option, index):
         editor = super().createEditor(parent, option, index)
         # Remove frame and add padding for descenders
@@ -132,13 +152,13 @@ class FileItemDelegate(QStyledItemDelegate):
             editor.setFrame(False)
             editor.setStyleSheet("QLineEdit { padding: 2px; }")
         return editor
-    
+
     def setEditorData(self, editor, index):
         super().setEditorData(editor, index)
         # Select all text so typing replaces it
-        if hasattr(editor, 'selectAll'):
+        if hasattr(editor, "selectAll"):
             editor.selectAll()
-    
+
     def updateEditorGeometry(self, editor, option, index):
         # Make the editor fill the entire item rect
         rect = QRect(option.rect)
@@ -390,9 +410,12 @@ class FileManagerWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Dual Pane File Manager")
 
+        # Set custom window icon
+        self.setWindowIcon(self.style().standardIcon(QStyle.SP_DirIcon))
+
         # Restore window geometry from last session
         self._restore_window_state()
-        
+
         # Try to load VS Code icon
         self._vscode_icon = self._get_vscode_icon()
 
@@ -403,7 +426,7 @@ class FileManagerWindow(QMainWindow):
 
         style = self.style()
         self.start_dir = os.path.expanduser("~")
-        
+
         # Track which view was last active
         self.last_active_view = None
 
@@ -411,21 +434,25 @@ class FileManagerWindow(QMainWindow):
         self.left_model = QFileSystemModel()
         self.left_model.setRootPath("")
         self.left_model.setReadOnly(False)  # Allow renaming
-        
+
         # Use proxy model to sort files and folders together
         self.left_proxy = MixedSortProxyModel()
         self.left_proxy.setSourceModel(self.left_model)
         self.left_proxy.sort(0, Qt.AscendingOrder)
-        
+
         self.left_view = QListView()
         self.left_view.setModel(self.left_proxy)
         self.left_view.setSelectionMode(QListView.SingleSelection)
         self.left_view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.left_view.customContextMenuRequested.connect(self.on_left_context_menu)
-        self.left_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
+        self.left_view.setEditTriggers(
+            QListView.EditKeyPressed
+        )  # Allow F2 key and programmatic editing
         self.left_view.doubleClicked.connect(self.on_left_double_click)
         self.left_view.installEventFilter(self)
-        self.left_view.selectionModel().selectionChanged.connect(self.on_left_selection_changed)
+        self.left_view.selectionModel().selectionChanged.connect(
+            self.on_left_selection_changed
+        )
 
         self.left_pathbar = QLineEdit(self.start_dir)
         self.left_pathbar.returnPressed.connect(self.on_left_path_entered)
@@ -470,18 +497,22 @@ class FileManagerWindow(QMainWindow):
         self.left_home_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_root_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_root_btn.setMaximumHeight(self.left_home_btn.maximumHeight())
-        
+
         # Toggle timestamp button for left pane
         self.left_toggle_timestamp_btn = QPushButton("T")
         self.left_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
         )
         self.left_toggle_timestamp_btn.setToolTip("Toggle timestamps")
-        self.left_toggle_timestamp_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
-        self.left_toggle_timestamp_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_toggle_timestamp_btn.setMinimumSize(
+            self.left_up_btn.minimumSizeHint()
+        )
+        self.left_toggle_timestamp_btn.setMaximumHeight(
+            self.left_up_btn.maximumHeight()
+        )
         self.left_toggle_timestamp_btn.setCheckable(True)
         self.left_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
-        
+
         # Toggle dot files button for left pane
         self.left_toggle_hidden_btn = QPushButton("•")
         self.left_toggle_hidden_btn.setStyleSheet(
@@ -492,7 +523,7 @@ class FileManagerWindow(QMainWindow):
         self.left_toggle_hidden_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_toggle_hidden_btn.setCheckable(True)
         self.left_toggle_hidden_btn.setChecked(True)  # Show hidden by default
-        
+
         # Zoom buttons for left pane
         self.left_zoom_in_btn = QPushButton("+")
         self.left_zoom_in_btn.setStyleSheet(
@@ -508,9 +539,9 @@ class FileManagerWindow(QMainWindow):
         self.left_zoom_in_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_zoom_out_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_zoom_out_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
-        
+
         self.left_font_size = 10  # Default font size
-        
+
         self.left_up_btn.clicked.connect(self.on_left_up)
         self.left_back_btn.clicked.connect(self.on_left_back)
         self.left_forward_btn.clicked.connect(self.on_left_forward)
@@ -575,21 +606,25 @@ class FileManagerWindow(QMainWindow):
         self.right_model = QFileSystemModel()
         self.right_model.setRootPath("")
         self.right_model.setReadOnly(False)  # Allow renaming
-        
+
         # Use proxy model to sort files and folders together
         self.right_proxy = MixedSortProxyModel()
         self.right_proxy.setSourceModel(self.right_model)
         self.right_proxy.sort(0, Qt.AscendingOrder)
-        
+
         self.right_view = QListView()
         self.right_view.setModel(self.right_proxy)
         self.right_view.setSelectionMode(QListView.SingleSelection)
         self.right_view.setContextMenuPolicy(Qt.CustomContextMenu)
         self.right_view.customContextMenuRequested.connect(self.on_right_context_menu)
-        self.right_view.setEditTriggers(QListView.EditKeyPressed)  # Allow F2 key and programmatic editing
+        self.right_view.setEditTriggers(
+            QListView.EditKeyPressed
+        )  # Allow F2 key and programmatic editing
         self.right_view.doubleClicked.connect(self.on_right_double_click)
         self.right_view.installEventFilter(self)
-        self.right_view.selectionModel().selectionChanged.connect(self.on_right_selection_changed)
+        self.right_view.selectionModel().selectionChanged.connect(
+            self.on_right_selection_changed
+        )
 
         self.right_pathbar = QLineEdit(self.start_dir)
         self.right_pathbar.returnPressed.connect(self.on_right_path_entered)
@@ -634,18 +669,22 @@ class FileManagerWindow(QMainWindow):
         self.right_home_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_root_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_root_btn.setMaximumHeight(self.right_home_btn.maximumHeight())
-        
+
         # Toggle timestamp button for right pane
         self.right_toggle_timestamp_btn = QPushButton("T")
         self.right_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
         )
         self.right_toggle_timestamp_btn.setToolTip("Toggle timestamps")
-        self.right_toggle_timestamp_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
-        self.right_toggle_timestamp_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_toggle_timestamp_btn.setMinimumSize(
+            self.right_up_btn.minimumSizeHint()
+        )
+        self.right_toggle_timestamp_btn.setMaximumHeight(
+            self.right_up_btn.maximumHeight()
+        )
         self.right_toggle_timestamp_btn.setCheckable(True)
         self.right_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
-        
+
         # Toggle dot files button for right pane
         self.right_toggle_hidden_btn = QPushButton("•")
         self.right_toggle_hidden_btn.setStyleSheet(
@@ -656,7 +695,7 @@ class FileManagerWindow(QMainWindow):
         self.right_toggle_hidden_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_toggle_hidden_btn.setCheckable(True)
         self.right_toggle_hidden_btn.setChecked(True)  # Show hidden by default
-        
+
         # Zoom buttons for right pane
         self.right_zoom_in_btn = QPushButton("+")
         self.right_zoom_in_btn.setStyleSheet(
@@ -672,9 +711,9 @@ class FileManagerWindow(QMainWindow):
         self.right_zoom_in_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_zoom_out_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_zoom_out_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
-        
+
         self.right_font_size = 10  # Default font size
-        
+
         self.right_up_btn.clicked.connect(self.on_right_up)
         self.right_back_btn.clicked.connect(self.on_right_back)
         self.right_forward_btn.clicked.connect(self.on_right_forward)
@@ -825,8 +864,16 @@ class FileManagerWindow(QMainWindow):
         )
 
         # initialize both panes - use saved paths if available
-        left_path = self._saved_left_path if self._saved_left_path and os.path.exists(self._saved_left_path) else self.start_dir
-        right_path = self._saved_right_path if self._saved_right_path and os.path.exists(self._saved_right_path) else self.start_dir
+        left_path = (
+            self._saved_left_path
+            if self._saved_left_path and os.path.exists(self._saved_left_path)
+            else self.start_dir
+        )
+        right_path = (
+            self._saved_right_path
+            if self._saved_right_path and os.path.exists(self._saved_right_path)
+            else self.start_dir
+        )
         self.set_left_root(left_path, add_history=False)
         self.set_right_root(right_path, add_history=False)
 
@@ -842,7 +889,7 @@ class FileManagerWindow(QMainWindow):
         # Add F7 keyboard shortcut for rename
         self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
         self.rename_shortcut.activated.connect(self.actions.rename_item)
-        
+
         # Add Delete key shortcut for moving to trash
         self.delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self)
         self.delete_shortcut.activated.connect(self.actions.delete_item)
@@ -856,7 +903,9 @@ class FileManagerWindow(QMainWindow):
             # Normalize path separators to OS standard
             path = os.path.normpath(path)
             self.left_pathbar.setText(path)
-            self.left_view.setRootIndex(self.left_proxy.mapFromSource(self.left_model.index(path)))
+            self.left_view.setRootIndex(
+                self.left_proxy.mapFromSource(self.left_model.index(path))
+            )
             if add_history:
                 self.left_history = getattr(self, "left_history", [self.start_dir])
                 self.left_history_index = getattr(self, "left_history_index", 0)
@@ -869,7 +918,9 @@ class FileManagerWindow(QMainWindow):
             # Normalize path separators to OS standard
             path = os.path.normpath(path)
             self.right_pathbar.setText(path)
-            self.right_view.setRootIndex(self.right_proxy.mapFromSource(self.right_model.index(path)))
+            self.right_view.setRootIndex(
+                self.right_proxy.mapFromSource(self.right_model.index(path))
+            )
             if add_history:
                 self.right_history = getattr(self, "right_history", [self.start_dir])
                 self.right_history_index = getattr(self, "right_history_index", 0)
@@ -948,7 +999,7 @@ class FileManagerWindow(QMainWindow):
         """Save state on close"""
         self._save_window_state()
         super().closeEvent(event)
-    
+
     def eventFilter(self, obj, event):
         """Track which view was last active"""
         if event.type() == QEvent.FocusIn:
@@ -988,7 +1039,7 @@ class FileManagerWindow(QMainWindow):
             self.set_left_root(path)
         else:
             open_file(path)
-    
+
     def on_left_selection_changed(self, selected, deselected):
         """Clear right selection when left gets selected."""
         if selected.indexes():
@@ -1002,7 +1053,7 @@ class FileManagerWindow(QMainWindow):
             self.set_right_root(path)
         else:
             open_file(path)
-    
+
     def on_right_selection_changed(self, selected, deselected):
         """Clear left selection when right gets selected."""
         if selected.indexes():
@@ -1081,76 +1132,82 @@ class FileManagerWindow(QMainWindow):
             self.set_right_root(
                 self.right_history[self.right_history_index], add_history=False
             )
-    
+
     def on_left_zoom_in(self):
         """Increase font size for left pane."""
         self.left_font_size = min(self.left_font_size + 2, 24)
         self._update_left_font()
-    
+
     def on_left_zoom_out(self):
         """Decrease font size for left pane."""
         self.left_font_size = max(self.left_font_size - 2, 6)
         self._update_left_font()
-    
+
     def on_left_toggle_hidden(self):
         """Toggle visibility of hidden files in left pane."""
         self.left_proxy.show_hidden = self.left_toggle_hidden_btn.isChecked()
         self.left_proxy.invalidateFilter()
-    
+
     def on_left_toggle_timestamp(self):
         """Toggle timestamp display in left pane."""
         self.left_delegate.show_timestamps = self.left_toggle_timestamp_btn.isChecked()
         self.left_view.viewport().update()
-    
+
     def _update_left_font(self):
         """Apply font size to left list view."""
         from PySide6.QtGui import QFont
         from PySide6.QtCore import QSize
+
         font = QFont()
         font.setPointSize(self.left_font_size)
         self.left_view.setFont(font)
         # Scale icon size proportionally with font size
         icon_size = int(self.left_font_size * 1.8)
         self.left_view.setIconSize(QSize(icon_size, icon_size))
-    
+
     def on_right_zoom_in(self):
         """Increase font size for right pane."""
         self.right_font_size = min(self.right_font_size + 2, 24)
         self._update_right_font()
-    
+
     def on_right_zoom_out(self):
         """Decrease font size for right pane."""
         self.right_font_size = max(self.right_font_size - 2, 6)
         self._update_right_font()
-    
+
     def on_right_toggle_hidden(self):
         """Toggle visibility of hidden files in right pane."""
         self.right_proxy.show_hidden = self.right_toggle_hidden_btn.isChecked()
         self.right_proxy.invalidateFilter()
-    
+
     def on_right_toggle_timestamp(self):
         """Toggle timestamp display in right pane."""
-        self.right_delegate.show_timestamps = self.right_toggle_timestamp_btn.isChecked()
+        self.right_delegate.show_timestamps = (
+            self.right_toggle_timestamp_btn.isChecked()
+        )
         self.right_view.viewport().update()
-    
+
     def _update_right_font(self):
         """Apply font size to right list view."""
         from PySide6.QtGui import QFont
         from PySide6.QtCore import QSize
+
         font = QFont()
         font.setPointSize(self.right_font_size)
         self.right_view.setFont(font)
         # Scale icon size proportionally with font size
         icon_size = int(self.right_font_size * 1.8)
         self.right_view.setIconSize(QSize(icon_size, icon_size))
-    
+
     def _get_vscode_icon(self):
         """Try to load the VS Code icon from the installation directory."""
         import sys
-        
+
         if sys.platform.startswith("win"):
             vscode_paths = [
-                os.path.expanduser(r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"),
+                os.path.expanduser(
+                    r"~\AppData\Local\Programs\Microsoft VS Code\Code.exe"
+                ),
                 r"C:\Program Files\Microsoft VS Code\Code.exe",
                 r"C:\Program Files (x86)\Microsoft VS Code\Code.exe",
             ]
@@ -1170,113 +1227,112 @@ class FileManagerWindow(QMainWindow):
                 icon = icon_provider.icon(file_info)
                 if not icon.isNull():
                     return icon
-        
+
         # Fallback to a standard icon
         return self.style().standardIcon(QStyle.SP_FileDialogDetailedView)
-    
+
     def on_left_context_menu(self, position):
         """Show context menu for left pane."""
         index = self.left_view.indexAt(position)
-        
+
         menu = QMenu()
-        
+
         if index.isValid():
             # Context menu for a selected item
             source_index = self.left_proxy.mapToSource(index)
             path = self.left_model.filePath(source_index)
             is_dir = os.path.isdir(path)
-            
+
             # Make sure item is selected when right-clicking
             self.left_view.setCurrentIndex(index)
-            
+
             rename_action = menu.addAction("Rename")
             rename_action.triggered.connect(self.actions.rename_item)
-            
+
             menu.addSeparator()
-            
+
             vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
             vscode_action.triggered.connect(self.actions.open_with_vscode)
-            
+
             menu.addSeparator()
-            
+
             copy_action = menu.addAction("Copy to Other Pane")
             copy_action.triggered.connect(self.actions.copy_item)
-            
+
             move_action = menu.addAction("Move to Other Pane")
             move_action.triggered.connect(self.actions.move_item)
-            
+
             menu.addSeparator()
-            
+
             delete_action = menu.addAction("Delete")
             delete_action.triggered.connect(self.actions.delete_item)
         else:
             # Context menu for empty space
             new_dir_action = menu.addAction("New Directory")
             new_dir_action.triggered.connect(self.actions.create_directory)
-            
+
             new_file_action = menu.addAction("New File")
             new_file_action.triggered.connect(self.actions.create_file)
-            
+
             menu.addSeparator()
-            
+
             cmd_action = menu.addAction("Open CMD Here")
             cmd_action.triggered.connect(self.actions.launch_terminal)
-            
+
             bash_action = menu.addAction("Open Bash Here")
             bash_action.triggered.connect(self.actions.launch_bash)
-        
+
         menu.exec(self.left_view.viewport().mapToGlobal(position))
-    
+
     def on_right_context_menu(self, position):
         """Show context menu for right pane."""
         index = self.right_view.indexAt(position)
-        
+
         menu = QMenu()
-        
+
         if index.isValid():
             # Context menu for a selected item
             source_index = self.right_proxy.mapToSource(index)
             path = self.right_model.filePath(source_index)
             is_dir = os.path.isdir(path)
-            
+
             # Make sure item is selected when right-clicking
             self.right_view.setCurrentIndex(index)
-            
+
             rename_action = menu.addAction("Rename")
             rename_action.triggered.connect(self.actions.rename_item)
-            
+
             menu.addSeparator()
-            
+
             vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
             vscode_action.triggered.connect(self.actions.open_with_vscode)
-            
+
             menu.addSeparator()
-            
+
             copy_action = menu.addAction("Copy to Other Pane")
             copy_action.triggered.connect(self.actions.copy_item)
-            
+
             move_action = menu.addAction("Move to Other Pane")
             move_action.triggered.connect(self.actions.move_item)
-            
+
             menu.addSeparator()
-            
+
             delete_action = menu.addAction("Delete")
             delete_action.triggered.connect(self.actions.delete_item)
         else:
             # Context menu for empty space
             new_dir_action = menu.addAction("New Directory")
             new_dir_action.triggered.connect(self.actions.create_directory)
-            
+
             new_file_action = menu.addAction("New File")
             new_file_action.triggered.connect(self.actions.create_file)
-            
+
             menu.addSeparator()
-            
+
             cmd_action = menu.addAction("Open CMD Here")
             cmd_action.triggered.connect(self.actions.launch_terminal)
-            
+
             bash_action = menu.addAction("Open Bash Here")
             bash_action.triggered.connect(self.actions.launch_bash)
-        
-        menu.exec(self.right_view.viewport().mapToGlobal(position))
 
+        menu.exec(self.right_view.viewport().mapToGlobal(position))
