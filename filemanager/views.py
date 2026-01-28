@@ -581,7 +581,7 @@ class FileManagerWindow(QMainWindow):
         left_layout.addLayout(left_buttons_layout)
 
         left_top_pad = QWidget()
-        left_top_pad.setFixedHeight(14)
+        left_top_pad.setFixedHeight(4)
         left_top_pad.setStyleSheet("background: transparent; border: none;")
         left_layout.addWidget(left_top_pad)
 
@@ -753,7 +753,7 @@ class FileManagerWindow(QMainWindow):
         right_layout.addLayout(right_buttons_layout)
 
         right_top_pad = QWidget()
-        right_top_pad.setFixedHeight(14)
+        right_top_pad.setFixedHeight(4)
         right_top_pad.setStyleSheet("background: transparent; border: none;")
         right_layout.addWidget(right_top_pad)
 
