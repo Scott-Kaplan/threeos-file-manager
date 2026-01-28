@@ -56,4 +56,6 @@ THERE should only ever be one.
 git commit -a --allow-empty-message -m ""
 
 left off here
+* when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
+* automatic updates
 * maybe add a button for diff
