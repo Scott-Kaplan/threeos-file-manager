@@ -795,14 +795,14 @@ class FileManagerWindow(QMainWindow):
         self.bash_btn = QPushButton("Bash")
         button_style = """
         QPushButton {
-            background-color: #2d89ef;
+            background-color: #4a9ff5;
             color: white;
             font-size: 14px;
             font-weight: bold;
             padding: 8px 16px;
             border-radius: 4px;
         }
-        QPushButton:hover { background-color: #1e5cb3; }
+        QPushButton:hover { background-color: #3b8ad9; }
         """
         for btn in (
             self.move_btn,
