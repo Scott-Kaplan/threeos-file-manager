@@ -1,5 +1,15 @@
 # to create a portable DualPaneFileManager
+
+This .exe creation creates 3 problems
 pyinstaller --onefile --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt main.py
+[1] It takes 11 seconds to launch
+[2] As soon as pinning this to the taskbar in windows 11 and launching it from there, aquasnap does not work on it.
+[3] when right clicking it shows as DualPaneFileManager, not "Dual Pane File Manager"
+[4] The .exe is large, its 46.3MB
+
+This .exe fixes all of the above issues
+pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt main.py
+** the only drawback is that there is an "_internal" directory at the same level as DualPaneFileManager.exe which is 114MB
 
 # to run on ubuntu
 source .venv/bin.activate or source .venv/bin/activate

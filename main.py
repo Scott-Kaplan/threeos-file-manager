@@ -12,17 +12,6 @@ def main():
     app.setOrganizationName("PySide6")
     app.setApplicationDisplayName("Dual Pane File Manager")
 
-    # On Windows, set AppUserModelID to separate from Python
-    if sys.platform == "win32":
-        try:
-            import ctypes
-
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "PySide6.DualPaneFileManager"
-            )
-        except:
-            pass
-
     window = FileManagerWindow()
     window.show()
     sys.exit(app.exec())
