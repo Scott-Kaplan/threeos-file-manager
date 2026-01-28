@@ -60,6 +60,11 @@ class FileActions:
 
     def copy_item(self):
         src_view, src_dir = self.get_active_view_and_path()
+        dst_view = (
+            self.parent.right_view
+            if src_view == self.parent.left_view
+            else self.parent.left_view
+        )
         dst_dir = (
             self.parent.right_pathbar.text()
             if src_view == self.parent.left_view
@@ -71,9 +76,13 @@ class FileActions:
         src = self._get_file_path(src_view, index)
         try:
             if os.path.isdir(src):
-                shutil.copytree(src, os.path.join(dst_dir, os.path.basename(src)))
+                dest_path = os.path.join(dst_dir, os.path.basename(src))
+                shutil.copytree(src, dest_path)
             else:
+                dest_path = os.path.join(dst_dir, os.path.basename(src))
                 shutil.copy2(src, dst_dir)
+            # Select the newly copied item in the destination view
+            QTimer.singleShot(100, lambda: self._select_item_in_view(dst_view, dest_path))
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 

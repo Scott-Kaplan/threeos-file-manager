@@ -786,23 +786,23 @@ class FileManagerWindow(QMainWindow):
         self.buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout.setSpacing(12)
 
-        self.rename_btn = QPushButton("Rename (F7)")
-        self.copy_btn = QPushButton("Copy")
-        self.move_btn = QPushButton("Move")
-        self.mkdir_btn = QPushButton("New Dir")
-        self.newfile_btn = QPushButton("New File")
-        self.term_btn = QPushButton("CMD")
-        self.bash_btn = QPushButton("Bash")
+        self.rename_btn = QPushButton("Rename (F3)")
+        self.copy_btn = QPushButton("Copy (F2)")
+        self.move_btn = QPushButton("Move (F1)")
+        self.mkdir_btn = QPushButton("New Dir (F4)")
+        self.newfile_btn = QPushButton("New File (F5)")
+        self.term_btn = QPushButton("CMD (F6)")
+        self.bash_btn = QPushButton("Bash (F7)")
         button_style = """
         QPushButton {
-            background-color: #4a9ff5;
+            background-color: #2d89ef;
             color: white;
             font-size: 14px;
             font-weight: bold;
             padding: 8px 16px;
             border-radius: 4px;
         }
-        QPushButton:hover { background-color: #3b8ad9; }
+        QPushButton:hover { background-color: #1c6ed1; }
         """
         for btn in (
             self.move_btn,
@@ -886,11 +886,28 @@ class FileManagerWindow(QMainWindow):
         self.term_btn.clicked.connect(self.actions.launch_terminal)
         self.bash_btn.clicked.connect(self.actions.launch_bash)
 
-        # Add F7 keyboard shortcut for rename
-        self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
+        # Add keyboard shortcuts
+        self.move_shortcut = QShortcut(QKeySequence(Qt.Key_F1), self)
+        self.move_shortcut.activated.connect(self.actions.move_item)
+        
+        self.copy_shortcut = QShortcut(QKeySequence(Qt.Key_F2), self)
+        self.copy_shortcut.activated.connect(self.actions.copy_item)
+        
+        self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F3), self)
         self.rename_shortcut.activated.connect(self.actions.rename_item)
+        
+        self.mkdir_shortcut = QShortcut(QKeySequence(Qt.Key_F4), self)
+        self.mkdir_shortcut.activated.connect(self.actions.create_directory)
+        
+        self.newfile_shortcut = QShortcut(QKeySequence(Qt.Key_F5), self)
+        self.newfile_shortcut.activated.connect(self.actions.create_file)
+        
+        self.term_shortcut = QShortcut(QKeySequence(Qt.Key_F6), self)
+        self.term_shortcut.activated.connect(self.actions.launch_terminal)
+        
+        self.bash_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
+        self.bash_shortcut.activated.connect(self.actions.launch_bash)
 
-        # Add Delete key shortcut for moving to trash
         self.delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self)
         self.delete_shortcut.activated.connect(self.actions.delete_item)
 
