@@ -183,7 +183,7 @@ class FileActions:
 
     def launch_terminal(self):
         _, cwd = self.get_active_view_and_path()
-        import sys, subprocess
+        import sys, subprocess, shutil
 
         try:
             if sys.platform.startswith("win"):
@@ -194,7 +194,11 @@ class FileActions:
             elif sys.platform.startswith("darwin"):
                 subprocess.Popen(["open", "-a", "Terminal", cwd])
             else:
-                subprocess.Popen(["x-terminal-emulator"], cwd=cwd)
+                # Linux: Try mate-terminal first, then fallback to x-terminal-emulator
+                if shutil.which("mate-terminal"):
+                    subprocess.Popen(["mate-terminal", "--working-directory=" + cwd])
+                else:
+                    subprocess.Popen(["x-terminal-emulator"], cwd=cwd)
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 
@@ -233,6 +237,7 @@ class FileActions:
             elif sys.platform.startswith("darwin"):
                 subprocess.Popen(["open", "-a", "Terminal", cwd])
             else:
+                # Linux: Launch bash in terminal (fallback)
                 subprocess.Popen(["bash"], cwd=cwd)
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))

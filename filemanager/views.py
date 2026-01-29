@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 from pathlib import Path
 from PySide6.QtCore import (
@@ -791,8 +792,26 @@ class FileManagerWindow(QMainWindow):
         self.move_btn = QPushButton("Move (F1)")
         self.mkdir_btn = QPushButton("New Dir (F4)")
         self.newfile_btn = QPushButton("New File (F5)")
-        self.term_btn = QPushButton("CMD (F6)")
-        self.bash_btn = QPushButton("Bash (F7)")
+        
+        # Platform-specific terminal buttons
+        button_list = [
+            self.move_btn,
+            self.copy_btn,
+            self.rename_btn,
+            self.mkdir_btn,
+            self.newfile_btn,
+        ]
+        
+        if sys.platform.startswith("win"):
+            # Windows: Show both CMD and Bash buttons
+            self.term_btn = QPushButton("CMD (F6)")
+            self.bash_btn = QPushButton("Bash (F7)")
+            button_list.extend([self.term_btn, self.bash_btn])
+        else:
+            # Linux/Mac: Show only Terminal button
+            self.term_btn = QPushButton("Terminal (F6)")
+            button_list.append(self.term_btn)
+        
         button_style = """
         QPushButton {
             background-color: #2d89ef;
@@ -804,15 +823,7 @@ class FileManagerWindow(QMainWindow):
         }
         QPushButton:hover { background-color: #1c6ed1; }
         """
-        for btn in (
-            self.move_btn,
-            self.copy_btn,
-            self.rename_btn,
-            self.mkdir_btn,
-            self.newfile_btn,
-            self.term_btn,
-            self.bash_btn,
-        ):
+        for btn in button_list:
             btn.setStyleSheet(button_style)
             btn.setMinimumHeight(40)
             btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
@@ -883,8 +894,14 @@ class FileManagerWindow(QMainWindow):
         self.move_btn.clicked.connect(self.actions.move_item)
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.newfile_btn.clicked.connect(self.actions.create_file)
-        self.term_btn.clicked.connect(self.actions.launch_terminal)
-        self.bash_btn.clicked.connect(self.actions.launch_bash)
+        
+        # Platform-specific terminal button connections
+        if sys.platform.startswith("win"):
+            self.term_btn.clicked.connect(self.actions.launch_terminal)
+            self.bash_btn.clicked.connect(self.actions.launch_bash)
+        else:
+            # On Linux/Mac, term_btn launches the native terminal
+            self.term_btn.clicked.connect(self.actions.launch_terminal)
 
         # Add keyboard shortcuts
         self.move_shortcut = QShortcut(QKeySequence(Qt.Key_F1), self)
@@ -902,11 +919,13 @@ class FileManagerWindow(QMainWindow):
         self.newfile_shortcut = QShortcut(QKeySequence(Qt.Key_F5), self)
         self.newfile_shortcut.activated.connect(self.actions.create_file)
         
+        # Platform-specific terminal shortcuts
         self.term_shortcut = QShortcut(QKeySequence(Qt.Key_F6), self)
         self.term_shortcut.activated.connect(self.actions.launch_terminal)
         
-        self.bash_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
-        self.bash_shortcut.activated.connect(self.actions.launch_bash)
+        if sys.platform.startswith("win"):
+            self.bash_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
+            self.bash_shortcut.activated.connect(self.actions.launch_bash)
 
         self.delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self)
         self.delete_shortcut.activated.connect(self.actions.delete_item)
@@ -1293,11 +1312,16 @@ class FileManagerWindow(QMainWindow):
 
             menu.addSeparator()
 
-            cmd_action = menu.addAction("Open CMD Here")
-            cmd_action.triggered.connect(self.actions.launch_terminal)
-
-            bash_action = menu.addAction("Open Bash Here")
-            bash_action.triggered.connect(self.actions.launch_bash)
+            # Platform-specific terminal menu items
+            if sys.platform.startswith("win"):
+                cmd_action = menu.addAction("Open CMD Here")
+                cmd_action.triggered.connect(self.actions.launch_terminal)
+                
+                bash_action = menu.addAction("Open Bash Here")
+                bash_action.triggered.connect(self.actions.launch_bash)
+            else:
+                term_action = menu.addAction("Open Terminal Here")
+                term_action.triggered.connect(self.actions.launch_terminal)
 
         menu.exec(self.left_view.viewport().mapToGlobal(position))
 
@@ -1346,10 +1370,15 @@ class FileManagerWindow(QMainWindow):
 
             menu.addSeparator()
 
-            cmd_action = menu.addAction("Open CMD Here")
-            cmd_action.triggered.connect(self.actions.launch_terminal)
-
-            bash_action = menu.addAction("Open Bash Here")
-            bash_action.triggered.connect(self.actions.launch_bash)
+            # Platform-specific terminal menu items
+            if sys.platform.startswith("win"):
+                cmd_action = menu.addAction("Open CMD Here")
+                cmd_action.triggered.connect(self.actions.launch_terminal)
+                
+                bash_action = menu.addAction("Open Bash Here")
+                bash_action.triggered.connect(self.actions.launch_bash)
+            else:
+                term_action = menu.addAction("Open Terminal Here")
+                term_action.triggered.connect(self.actions.launch_terminal)
 
         menu.exec(self.right_view.viewport().mapToGlobal(position))
