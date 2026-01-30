@@ -65,12 +65,12 @@ class MixedSortProxyModel(QSortFilterProxyModel):
     def lessThan(self, left, right):
         # Get the file system model
         source_model = self.sourceModel()
-        
+
         if self.sort_by_time:
             # Sort by modification time
             left_info = source_model.fileInfo(left)
             right_info = source_model.fileInfo(right)
-            
+
             if self.time_ascending:
                 return left_info.lastModified() < right_info.lastModified()
             else:
@@ -100,7 +100,9 @@ class FileItemDelegate(QStyledItemDelegate):
 
     def __init__(self, parent=None, model=None):
         super().__init__(parent)
-        self.scrollbar_reserve = THUMB_WIDTH + THUMB_INSET + 30  # Extra padding to wrap before scrollbar
+        self.scrollbar_reserve = (
+            THUMB_WIDTH + THUMB_INSET + 30
+        )  # Extra padding to wrap before scrollbar
         self.show_timestamps = False
         self.model = model
 
@@ -108,7 +110,7 @@ class FileItemDelegate(QStyledItemDelegate):
         from PySide6.QtCore import Qt
         from PySide6.QtGui import QColor, QPalette
         from PySide6.QtWidgets import QStyle
-        
+
         # Adjust the rect to leave space for the custom scrollbar
         adjusted_option = option.__class__(option)
         adjusted_option.rect = QRect(
@@ -126,29 +128,33 @@ class FileItemDelegate(QStyledItemDelegate):
 
         # Draw the icon
         icon = index.data(Qt.DecorationRole)
-        
+
         # If no icon is provided, use a fallback based on whether it's a directory
         if not icon or icon.isNull():
             from PySide6.QtWidgets import QApplication
+
             style = QApplication.style()
-            
+
             # Get the source index to check if it's a directory
             source_index = index
             if hasattr(index.model(), "mapToSource"):
                 source_index = index.model().mapToSource(index)
-            
+
             # Check if it's a directory using the file system model
-            if hasattr(source_index.model(), "isDir") and source_index.model().isDir(source_index):
+            if hasattr(source_index.model(), "isDir") and source_index.model().isDir(
+                source_index
+            ):
                 icon = style.standardIcon(QStyle.SP_DirIcon)
             else:
                 icon = style.standardIcon(QStyle.SP_FileIcon)
-        
+
         if icon:
             icon_rect = QRect(
                 adjusted_option.rect.x() + 4,
-                adjusted_option.rect.y() + (adjusted_option.rect.height() - option.decorationSize.height()) // 2,
+                adjusted_option.rect.y()
+                + (adjusted_option.rect.height() - option.decorationSize.height()) // 2,
                 option.decorationSize.width(),
-                option.decorationSize.height()
+                option.decorationSize.height(),
             )
             icon.paint(painter, icon_rect)
 
@@ -160,16 +166,18 @@ class FileItemDelegate(QStyledItemDelegate):
                 painter.setPen(QColor(0, 0, 0))
             else:
                 painter.setPen(option.palette.color(QPalette.Text))
-            
+
             icon_width = option.decorationSize.width() + 8
             text_rect = QRect(
                 adjusted_option.rect.x() + icon_width,
                 adjusted_option.rect.y() + 2,
                 adjusted_option.rect.width() - icon_width - 10,
-                adjusted_option.rect.height() - 4
+                adjusted_option.rect.height() - 4,
             )
-            
-            painter.drawText(text_rect, Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap, text)
+
+            painter.drawText(
+                text_rect, Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap, text
+            )
             painter.restore()
 
         # If timestamps are enabled, paint the modification time on the right
@@ -207,23 +215,24 @@ class FileItemDelegate(QStyledItemDelegate):
         # Calculate size hint based on text wrapping
         from PySide6.QtGui import QFontMetrics, QTextDocument
         from PySide6.QtCore import QSize
-        
+
         text = index.data()
         if not text:
             size = super().sizeHint(option, index)
             if size.height() < 36:
                 size.setHeight(36)
             return size
-        
+
         # Calculate available width for text (accounting for icon and scrollbar reserve)
         icon_width = option.decorationSize.width() + 8  # Icon + spacing
         available_width = option.rect.width() - self.scrollbar_reserve - icon_width - 10
-        
+
         # Use QFontMetrics to calculate wrapped text height
         fm = QFontMetrics(option.font)
-        rect = fm.boundingRect(0, 0, available_width, 10000, 
-                               Qt.AlignLeft | Qt.TextWordWrap, text)
-        
+        rect = fm.boundingRect(
+            0, 0, available_width, 10000, Qt.AlignLeft | Qt.TextWordWrap, text
+        )
+
         height = max(rect.height() + 10, 36)  # Add padding, minimum 36
         return QSize(option.rect.width(), height)
 
@@ -602,7 +611,7 @@ class FileManagerWindow(QMainWindow):
         self.left_sort_asc_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_sort_asc_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_sort_asc_btn.hide()
-        
+
         self.left_sort_desc_btn = QPushButton("↓")
         self.left_sort_desc_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
@@ -671,17 +680,33 @@ class FileManagerWindow(QMainWindow):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
         left_buttons_layout.addWidget(self.left_toggle_timestamp_btn)
-        left_buttons_layout.addWidget(self.left_sort_asc_btn)
-        left_buttons_layout.addWidget(self.left_sort_desc_btn)
         left_buttons_layout.addWidget(self.left_toggle_hidden_btn)
         left_buttons_layout.addWidget(self.left_zoom_out_btn)
         left_buttons_layout.addWidget(self.left_zoom_in_btn)
+
+        # Sort buttons row for left pane (below main buttons, above file list)
+        left_sort_layout = QHBoxLayout()
+        left_sort_layout.setContentsMargins(0, 0, 0, 0)
+        left_sort_layout.setSpacing(6)
+        # Add spacing to align with timestamp column (not all the way right)
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        spacer.setStyleSheet("background: transparent; border: none;")
+        left_sort_layout.addWidget(spacer)
+        left_sort_layout.addWidget(self.left_sort_asc_btn)
+        left_sort_layout.addWidget(self.left_sort_desc_btn)
+        # Add right margin to match scrollbar reserve
+        right_spacer = QWidget()
+        right_spacer.setFixedWidth(65)
+        right_spacer.setStyleSheet("background: transparent; border: none;")
+        left_sort_layout.addWidget(right_spacer)
 
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
         left_layout.setSpacing(6)
         left_layout.addLayout(left_path_layout)
         left_layout.addLayout(left_buttons_layout)
+        left_layout.addLayout(left_sort_layout)
 
         left_top_pad = QWidget()
         left_top_pad.setFixedHeight(4)
@@ -795,7 +820,7 @@ class FileManagerWindow(QMainWindow):
         self.right_sort_asc_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_sort_asc_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_sort_asc_btn.hide()
-        
+
         self.right_sort_desc_btn = QPushButton("↓")
         self.right_sort_desc_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
@@ -864,17 +889,33 @@ class FileManagerWindow(QMainWindow):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
         right_buttons_layout.addWidget(self.right_toggle_timestamp_btn)
-        right_buttons_layout.addWidget(self.right_sort_asc_btn)
-        right_buttons_layout.addWidget(self.right_sort_desc_btn)
         right_buttons_layout.addWidget(self.right_toggle_hidden_btn)
         right_buttons_layout.addWidget(self.right_zoom_out_btn)
         right_buttons_layout.addWidget(self.right_zoom_in_btn)
+
+        # Sort buttons row for right pane (below main buttons, above file list)
+        right_sort_layout = QHBoxLayout()
+        right_sort_layout.setContentsMargins(0, 0, 0, 0)
+        right_sort_layout.setSpacing(6)
+        # Add spacing to align with timestamp column (not all the way right)
+        spacer = QWidget()
+        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
+        spacer.setStyleSheet("background: transparent; border: none;")
+        right_sort_layout.addWidget(spacer)
+        right_sort_layout.addWidget(self.right_sort_asc_btn)
+        right_sort_layout.addWidget(self.right_sort_desc_btn)
+        # Add right margin to match scrollbar reserve
+        right_spacer = QWidget()
+        right_spacer.setFixedWidth(65)
+        right_spacer.setStyleSheet("background: transparent; border: none;")
+        right_sort_layout.addWidget(right_spacer)
 
         right_layout = QVBoxLayout()
         right_layout.setContentsMargins(0, 0, 0, 0)
         right_layout.setSpacing(6)
         right_layout.addLayout(right_path_layout)
         right_layout.addLayout(right_buttons_layout)
+        right_layout.addLayout(right_sort_layout)
 
         right_top_pad = QWidget()
         right_top_pad.setFixedHeight(4)
@@ -915,7 +956,7 @@ class FileManagerWindow(QMainWindow):
         self.move_btn = QPushButton("Move (F1)")
         self.mkdir_btn = QPushButton("New Dir (F4)")
         self.newfile_btn = QPushButton("New File (F5)")
-        
+
         # Platform-specific terminal buttons
         button_list = [
             self.move_btn,
@@ -924,7 +965,7 @@ class FileManagerWindow(QMainWindow):
             self.mkdir_btn,
             self.newfile_btn,
         ]
-        
+
         if sys.platform.startswith("win"):
             # Windows: Show both CMD and Bash buttons
             self.term_btn = QPushButton("CMD (F6)")
@@ -934,7 +975,7 @@ class FileManagerWindow(QMainWindow):
             # Linux/Mac: Show only Terminal button
             self.term_btn = QPushButton("Terminal (F6)")
             button_list.append(self.term_btn)
-        
+
         button_style = """
         QPushButton {
             background-color: #2d89ef;
@@ -1017,7 +1058,7 @@ class FileManagerWindow(QMainWindow):
         self.move_btn.clicked.connect(self.actions.move_item)
         self.mkdir_btn.clicked.connect(self.actions.create_directory)
         self.newfile_btn.clicked.connect(self.actions.create_file)
-        
+
         # Platform-specific terminal button connections
         if sys.platform.startswith("win"):
             self.term_btn.clicked.connect(self.actions.launch_terminal)
@@ -1029,23 +1070,23 @@ class FileManagerWindow(QMainWindow):
         # Add keyboard shortcuts
         self.move_shortcut = QShortcut(QKeySequence(Qt.Key_F1), self)
         self.move_shortcut.activated.connect(self.actions.move_item)
-        
+
         self.copy_shortcut = QShortcut(QKeySequence(Qt.Key_F2), self)
         self.copy_shortcut.activated.connect(self.actions.copy_item)
-        
+
         self.rename_shortcut = QShortcut(QKeySequence(Qt.Key_F3), self)
         self.rename_shortcut.activated.connect(self.actions.rename_item)
-        
+
         self.mkdir_shortcut = QShortcut(QKeySequence(Qt.Key_F4), self)
         self.mkdir_shortcut.activated.connect(self.actions.create_directory)
-        
+
         self.newfile_shortcut = QShortcut(QKeySequence(Qt.Key_F5), self)
         self.newfile_shortcut.activated.connect(self.actions.create_file)
-        
+
         # Platform-specific terminal shortcuts
         self.term_shortcut = QShortcut(QKeySequence(Qt.Key_F6), self)
         self.term_shortcut.activated.connect(self.actions.launch_terminal)
-        
+
         if sys.platform.startswith("win"):
             self.bash_shortcut = QShortcut(QKeySequence(Qt.Key_F7), self)
             self.bash_shortcut.activated.connect(self.actions.launch_bash)
@@ -1311,7 +1352,7 @@ class FileManagerWindow(QMainWindow):
         """Toggle timestamp display in left pane."""
         show = not self.left_delegate.show_timestamps
         self.left_delegate.show_timestamps = show
-        
+
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
             self.left_sort_asc_btn.show()
@@ -1322,15 +1363,15 @@ class FileManagerWindow(QMainWindow):
             self.left_sort_desc_btn.hide()
             self.left_proxy.sort_by_time = False
             self.left_proxy.invalidate()
-        
+
         self.left_view.viewport().update()
-    
+
     def on_left_sort_asc(self):
         """Sort left pane by oldest first."""
         self.left_proxy.sort_by_time = True
         self.left_proxy.time_ascending = True
         self.left_proxy.invalidate()
-    
+
     def on_left_sort_desc(self):
         """Sort left pane by newest first."""
         self.left_proxy.sort_by_time = True
@@ -1368,7 +1409,7 @@ class FileManagerWindow(QMainWindow):
         """Toggle timestamp display in right pane."""
         show = not self.right_delegate.show_timestamps
         self.right_delegate.show_timestamps = show
-        
+
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
             self.right_sort_asc_btn.show()
@@ -1379,15 +1420,15 @@ class FileManagerWindow(QMainWindow):
             self.right_sort_desc_btn.hide()
             self.right_proxy.sort_by_time = False
             self.right_proxy.invalidate()
-        
+
         self.right_view.viewport().update()
-    
+
     def on_right_sort_asc(self):
         """Sort right pane by oldest first."""
         self.right_proxy.sort_by_time = True
         self.right_proxy.time_ascending = True
         self.right_proxy.invalidate()
-    
+
     def on_right_sort_desc(self):
         """Sort right pane by newest first."""
         self.right_proxy.sort_by_time = True
@@ -1487,7 +1528,7 @@ class FileManagerWindow(QMainWindow):
             if sys.platform.startswith("win"):
                 cmd_action = menu.addAction("Open CMD Here")
                 cmd_action.triggered.connect(self.actions.launch_terminal)
-                
+
                 bash_action = menu.addAction("Open Bash Here")
                 bash_action.triggered.connect(self.actions.launch_bash)
             else:
@@ -1545,7 +1586,7 @@ class FileManagerWindow(QMainWindow):
             if sys.platform.startswith("win"):
                 cmd_action = menu.addAction("Open CMD Here")
                 cmd_action.triggered.connect(self.actions.launch_terminal)
-                
+
                 bash_action = menu.addAction("Open Bash Here")
                 bash_action.triggered.connect(self.actions.launch_bash)
             else:

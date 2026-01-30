@@ -82,7 +82,9 @@ class FileActions:
                 dest_path = os.path.join(dst_dir, os.path.basename(src))
                 shutil.copy2(src, dst_dir)
             # Select the newly copied item in the destination view
-            QTimer.singleShot(100, lambda: self._select_item_in_view(dst_view, dest_path))
+            QTimer.singleShot(
+                100, lambda: self._select_item_in_view(dst_view, dest_path)
+            )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 
