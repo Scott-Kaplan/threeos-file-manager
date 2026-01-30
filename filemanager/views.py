@@ -708,10 +708,10 @@ class FileManagerWindow(QMainWindow):
         left_layout.addLayout(left_buttons_layout)
         left_layout.addLayout(left_sort_layout)
 
-        left_top_pad = QWidget()
-        left_top_pad.setFixedHeight(4)
-        left_top_pad.setStyleSheet("background: transparent; border: none;")
-        left_layout.addWidget(left_top_pad)
+        self.left_top_pad = QWidget()
+        self.left_top_pad.setFixedHeight(4)
+        self.left_top_pad.setStyleSheet("background: transparent; border: none;")
+        left_layout.addWidget(self.left_top_pad)
 
         self.left_delegate = FileItemDelegate(self.left_view, self.left_model)
         self.left_view.setItemDelegate(self.left_delegate)
@@ -917,10 +917,10 @@ class FileManagerWindow(QMainWindow):
         right_layout.addLayout(right_buttons_layout)
         right_layout.addLayout(right_sort_layout)
 
-        right_top_pad = QWidget()
-        right_top_pad.setFixedHeight(4)
-        right_top_pad.setStyleSheet("background: transparent; border: none;")
-        right_layout.addWidget(right_top_pad)
+        self.right_top_pad = QWidget()
+        self.right_top_pad.setFixedHeight(4)
+        self.right_top_pad.setStyleSheet("background: transparent; border: none;")
+        right_layout.addWidget(self.right_top_pad)
 
         self.right_delegate = FileItemDelegate(self.right_view, self.right_model)
         self.right_view.setItemDelegate(self.right_delegate)
@@ -1357,10 +1357,12 @@ class FileManagerWindow(QMainWindow):
             # Show timestamps and sort buttons (but don't change sorting yet)
             self.left_sort_asc_btn.show()
             self.left_sort_desc_btn.show()
+            self.left_top_pad.hide()  # Hide top padding to make room for sort buttons
         else:
             # Hide timestamps and sort buttons, return to name sorting
             self.left_sort_asc_btn.hide()
             self.left_sort_desc_btn.hide()
+            self.left_top_pad.show()  # Show top padding when sort buttons hidden
             self.left_proxy.sort_by_time = False
             self.left_proxy.invalidate()
 
@@ -1414,10 +1416,12 @@ class FileManagerWindow(QMainWindow):
             # Show timestamps and sort buttons (but don't change sorting yet)
             self.right_sort_asc_btn.show()
             self.right_sort_desc_btn.show()
+            self.right_top_pad.hide()  # Hide top padding to make room for sort buttons
         else:
             # Hide timestamps and sort buttons, return to name sorting
             self.right_sort_asc_btn.hide()
             self.right_sort_desc_btn.hide()
+            self.right_top_pad.show()  # Show top padding when sort buttons hidden
             self.right_proxy.sort_by_time = False
             self.right_proxy.invalidate()
 
