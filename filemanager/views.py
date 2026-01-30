@@ -87,11 +87,15 @@ class FileItemDelegate(QStyledItemDelegate):
 
     def __init__(self, parent=None, model=None):
         super().__init__(parent)
-        self.scrollbar_reserve = THUMB_WIDTH + THUMB_INSET  # Flush with scrollbar
+        self.scrollbar_reserve = THUMB_WIDTH + THUMB_INSET + 30  # Extra padding to wrap before scrollbar
         self.show_timestamps = False
         self.model = model
 
     def paint(self, painter, option, index):
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QColor, QPalette
+        from PySide6.QtWidgets import QStyle
+        
         # Adjust the rect to leave space for the custom scrollbar
         adjusted_option = option.__class__(option)
         adjusted_option.rect = QRect(
@@ -101,15 +105,45 @@ class FileItemDelegate(QStyledItemDelegate):
             option.rect.height(),
         )
 
-        # Paint the base item
-        super().paint(painter, adjusted_option, index)
+        # Draw the background and selection
+        painter.save()
+        if option.state & QStyle.State_Selected:
+            painter.fillRect(adjusted_option.rect, QColor(224, 224, 224))
+        painter.restore()
+
+        # Draw the icon
+        icon = index.data(Qt.DecorationRole)
+        if icon:
+            icon_rect = QRect(
+                adjusted_option.rect.x() + 4,
+                adjusted_option.rect.y() + (adjusted_option.rect.height() - option.decorationSize.height()) // 2,
+                option.decorationSize.width(),
+                option.decorationSize.height()
+            )
+            icon.paint(painter, icon_rect)
+
+        # Draw the text with wrapping
+        text = index.data(Qt.DisplayRole)
+        if text:
+            painter.save()
+            if option.state & QStyle.State_Selected:
+                painter.setPen(QColor(0, 0, 0))
+            else:
+                painter.setPen(option.palette.color(QPalette.Text))
+            
+            icon_width = option.decorationSize.width() + 8
+            text_rect = QRect(
+                adjusted_option.rect.x() + icon_width,
+                adjusted_option.rect.y() + 2,
+                adjusted_option.rect.width() - icon_width - 10,
+                adjusted_option.rect.height() - 4
+            )
+            
+            painter.drawText(text_rect, Qt.AlignLeft | Qt.AlignVCenter | Qt.TextWordWrap, text)
+            painter.restore()
 
         # If timestamps are enabled, paint the modification time on the right
         if self.show_timestamps and self.model:
-            from PySide6.QtCore import Qt
-            from PySide6.QtGui import QColor
-            from PySide6.QtWidgets import QStyle
-
             # Get the source index from proxy model
             source_index = index
             if hasattr(index.model(), "mapToSource"):
@@ -140,11 +174,28 @@ class FileItemDelegate(QStyledItemDelegate):
                 painter.restore()
 
     def sizeHint(self, option, index):
-        # Ensure items have adequate height for the editor with descenders
-        size = super().sizeHint(option, index)
-        if size.height() < 36:
-            size.setHeight(36)
-        return size
+        # Calculate size hint based on text wrapping
+        from PySide6.QtGui import QFontMetrics, QTextDocument
+        from PySide6.QtCore import QSize
+        
+        text = index.data()
+        if not text:
+            size = super().sizeHint(option, index)
+            if size.height() < 36:
+                size.setHeight(36)
+            return size
+        
+        # Calculate available width for text (accounting for icon and scrollbar reserve)
+        icon_width = option.decorationSize.width() + 8  # Icon + spacing
+        available_width = option.rect.width() - self.scrollbar_reserve - icon_width - 10
+        
+        # Use QFontMetrics to calculate wrapped text height
+        fm = QFontMetrics(option.font)
+        rect = fm.boundingRect(0, 0, available_width, 10000, 
+                               Qt.AlignLeft | Qt.TextWordWrap, text)
+        
+        height = max(rect.height() + 10, 36)  # Add padding, minimum 36
+        return QSize(option.rect.width(), height)
 
     def createEditor(self, parent, option, index):
         editor = super().createEditor(parent, option, index)
