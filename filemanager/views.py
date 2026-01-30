@@ -59,15 +59,28 @@ class MixedSortProxyModel(QSortFilterProxyModel):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.show_hidden = True  # Show hidden files by default
+        self.sort_by_time = False  # False = name, True = time
+        self.time_ascending = True  # True = oldest first, False = newest first
 
     def lessThan(self, left, right):
         # Get the file system model
         source_model = self.sourceModel()
-        left_data = source_model.fileName(left)
-        right_data = source_model.fileName(right)
-
-        # Compare names case-insensitively
-        return left_data.lower() < right_data.lower()
+        
+        if self.sort_by_time:
+            # Sort by modification time
+            left_info = source_model.fileInfo(left)
+            right_info = source_model.fileInfo(right)
+            
+            if self.time_ascending:
+                return left_info.lastModified() < right_info.lastModified()
+            else:
+                return left_info.lastModified() > right_info.lastModified()
+        else:
+            # Sort by name
+            left_data = source_model.fileName(left)
+            right_data = source_model.fileName(right)
+            # Compare names case-insensitively
+            return left_data.lower() < right_data.lower()
 
     def filterAcceptsRow(self, source_row, source_parent):
         # Get the file system model
@@ -113,6 +126,23 @@ class FileItemDelegate(QStyledItemDelegate):
 
         # Draw the icon
         icon = index.data(Qt.DecorationRole)
+        
+        # If no icon is provided, use a fallback based on whether it's a directory
+        if not icon or icon.isNull():
+            from PySide6.QtWidgets import QApplication
+            style = QApplication.style()
+            
+            # Get the source index to check if it's a directory
+            source_index = index
+            if hasattr(index.model(), "mapToSource"):
+                source_index = index.model().mapToSource(index)
+            
+            # Check if it's a directory using the file system model
+            if hasattr(source_index.model(), "isDir") and source_index.model().isDir(source_index):
+                icon = style.standardIcon(QStyle.SP_DirIcon)
+            else:
+                icon = style.standardIcon(QStyle.SP_FileIcon)
+        
         if icon:
             icon_rect = QRect(
                 adjusted_option.rect.x() + 4,
@@ -562,8 +592,25 @@ class FileManagerWindow(QMainWindow):
         self.left_toggle_timestamp_btn.setMaximumHeight(
             self.left_up_btn.maximumHeight()
         )
-        self.left_toggle_timestamp_btn.setCheckable(True)
-        self.left_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
+
+        # Sort buttons for left pane (hidden by default)
+        self.left_sort_asc_btn = QPushButton("↑")
+        self.left_sort_asc_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_sort_asc_btn.setToolTip("Sort by oldest first")
+        self.left_sort_asc_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_sort_asc_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_sort_asc_btn.hide()
+        
+        self.left_sort_desc_btn = QPushButton("↓")
+        self.left_sort_desc_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_sort_desc_btn.setToolTip("Sort by newest first")
+        self.left_sort_desc_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_sort_desc_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_sort_desc_btn.hide()
 
         # Toggle dot files button for left pane
         self.left_toggle_hidden_btn = QPushButton("•")
@@ -603,6 +650,8 @@ class FileManagerWindow(QMainWindow):
         self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
         self.left_toggle_hidden_btn.clicked.connect(self.on_left_toggle_hidden)
         self.left_toggle_timestamp_btn.clicked.connect(self.on_left_toggle_timestamp)
+        self.left_sort_asc_btn.clicked.connect(self.on_left_sort_asc)
+        self.left_sort_desc_btn.clicked.connect(self.on_left_sort_desc)
 
         left_path_layout = QHBoxLayout()
         left_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -622,6 +671,8 @@ class FileManagerWindow(QMainWindow):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
         left_buttons_layout.addWidget(self.left_toggle_timestamp_btn)
+        left_buttons_layout.addWidget(self.left_sort_asc_btn)
+        left_buttons_layout.addWidget(self.left_sort_desc_btn)
         left_buttons_layout.addWidget(self.left_toggle_hidden_btn)
         left_buttons_layout.addWidget(self.left_zoom_out_btn)
         left_buttons_layout.addWidget(self.left_zoom_in_btn)
@@ -734,8 +785,25 @@ class FileManagerWindow(QMainWindow):
         self.right_toggle_timestamp_btn.setMaximumHeight(
             self.right_up_btn.maximumHeight()
         )
-        self.right_toggle_timestamp_btn.setCheckable(True)
-        self.right_toggle_timestamp_btn.setChecked(False)  # Hide timestamps by default
+
+        # Sort buttons for right pane (hidden by default)
+        self.right_sort_asc_btn = QPushButton("↑")
+        self.right_sort_asc_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_sort_asc_btn.setToolTip("Sort by oldest first")
+        self.right_sort_asc_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_sort_asc_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_sort_asc_btn.hide()
+        
+        self.right_sort_desc_btn = QPushButton("↓")
+        self.right_sort_desc_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_sort_desc_btn.setToolTip("Sort by newest first")
+        self.right_sort_desc_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_sort_desc_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_sort_desc_btn.hide()
 
         # Toggle dot files button for right pane
         self.right_toggle_hidden_btn = QPushButton("•")
@@ -775,6 +843,8 @@ class FileManagerWindow(QMainWindow):
         self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
         self.right_toggle_hidden_btn.clicked.connect(self.on_right_toggle_hidden)
         self.right_toggle_timestamp_btn.clicked.connect(self.on_right_toggle_timestamp)
+        self.right_sort_asc_btn.clicked.connect(self.on_right_sort_asc)
+        self.right_sort_desc_btn.clicked.connect(self.on_right_sort_desc)
 
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -794,6 +864,8 @@ class FileManagerWindow(QMainWindow):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
         right_buttons_layout.addWidget(self.right_toggle_timestamp_btn)
+        right_buttons_layout.addWidget(self.right_sort_asc_btn)
+        right_buttons_layout.addWidget(self.right_sort_desc_btn)
         right_buttons_layout.addWidget(self.right_toggle_hidden_btn)
         right_buttons_layout.addWidget(self.right_zoom_out_btn)
         right_buttons_layout.addWidget(self.right_zoom_in_btn)
@@ -1237,8 +1309,33 @@ class FileManagerWindow(QMainWindow):
 
     def on_left_toggle_timestamp(self):
         """Toggle timestamp display in left pane."""
-        self.left_delegate.show_timestamps = self.left_toggle_timestamp_btn.isChecked()
+        show = not self.left_delegate.show_timestamps
+        self.left_delegate.show_timestamps = show
+        
+        if show:
+            # Show timestamps and sort buttons (but don't change sorting yet)
+            self.left_sort_asc_btn.show()
+            self.left_sort_desc_btn.show()
+        else:
+            # Hide timestamps and sort buttons, return to name sorting
+            self.left_sort_asc_btn.hide()
+            self.left_sort_desc_btn.hide()
+            self.left_proxy.sort_by_time = False
+            self.left_proxy.invalidate()
+        
         self.left_view.viewport().update()
+    
+    def on_left_sort_asc(self):
+        """Sort left pane by oldest first."""
+        self.left_proxy.sort_by_time = True
+        self.left_proxy.time_ascending = True
+        self.left_proxy.invalidate()
+    
+    def on_left_sort_desc(self):
+        """Sort left pane by newest first."""
+        self.left_proxy.sort_by_time = True
+        self.left_proxy.time_ascending = False
+        self.left_proxy.invalidate()
 
     def _update_left_font(self):
         """Apply font size to left list view."""
@@ -1269,10 +1366,33 @@ class FileManagerWindow(QMainWindow):
 
     def on_right_toggle_timestamp(self):
         """Toggle timestamp display in right pane."""
-        self.right_delegate.show_timestamps = (
-            self.right_toggle_timestamp_btn.isChecked()
-        )
+        show = not self.right_delegate.show_timestamps
+        self.right_delegate.show_timestamps = show
+        
+        if show:
+            # Show timestamps and sort buttons (but don't change sorting yet)
+            self.right_sort_asc_btn.show()
+            self.right_sort_desc_btn.show()
+        else:
+            # Hide timestamps and sort buttons, return to name sorting
+            self.right_sort_asc_btn.hide()
+            self.right_sort_desc_btn.hide()
+            self.right_proxy.sort_by_time = False
+            self.right_proxy.invalidate()
+        
         self.right_view.viewport().update()
+    
+    def on_right_sort_asc(self):
+        """Sort right pane by oldest first."""
+        self.right_proxy.sort_by_time = True
+        self.right_proxy.time_ascending = True
+        self.right_proxy.invalidate()
+    
+    def on_right_sort_desc(self):
+        """Sort right pane by newest first."""
+        self.right_proxy.sort_by_time = True
+        self.right_proxy.time_ascending = False
+        self.right_proxy.invalidate()
 
     def _update_right_font(self):
         """Apply font size to right list view."""
