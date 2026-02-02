@@ -604,24 +604,15 @@ class FileManagerWindow(QMainWindow):
             self.left_up_btn.maximumHeight()
         )
 
-        # Sort buttons for left pane (hidden by default)
-        self.left_sort_asc_btn = QPushButton("↑")
-        self.left_sort_asc_btn.setStyleSheet(
+        # Sort button for left pane (hidden by default)
+        self.left_sort_time_btn = QPushButton("↕")
+        self.left_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
         )
-        self.left_sort_asc_btn.setToolTip("Sort by oldest first")
-        self.left_sort_asc_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
-        self.left_sort_asc_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
-        self.left_sort_asc_btn.hide()
-
-        self.left_sort_desc_btn = QPushButton("↓")
-        self.left_sort_desc_btn.setStyleSheet(
-            "QPushButton { font-weight: bold; font-size: 18px; }"
-        )
-        self.left_sort_desc_btn.setToolTip("Sort by newest first")
-        self.left_sort_desc_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
-        self.left_sort_desc_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
-        self.left_sort_desc_btn.hide()
+        self.left_sort_time_btn.setToolTip("Sort the date/time")
+        self.left_sort_time_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_sort_time_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_sort_time_btn.hide()
 
         # Toggle dot files button for left pane
         self.left_toggle_hidden_btn = QPushButton("•")
@@ -661,8 +652,7 @@ class FileManagerWindow(QMainWindow):
         self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
         self.left_toggle_hidden_btn.clicked.connect(self.on_left_toggle_hidden)
         self.left_toggle_timestamp_btn.clicked.connect(self.on_left_toggle_timestamp)
-        self.left_sort_asc_btn.clicked.connect(self.on_left_sort_asc)
-        self.left_sort_desc_btn.clicked.connect(self.on_left_sort_desc)
+        self.left_sort_time_btn.clicked.connect(self.on_left_sort_time)
 
         left_path_layout = QHBoxLayout()
         left_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -695,8 +685,7 @@ class FileManagerWindow(QMainWindow):
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         spacer.setStyleSheet("background: transparent; border: none;")
         left_sort_layout.addWidget(spacer)
-        left_sort_layout.addWidget(self.left_sort_asc_btn)
-        left_sort_layout.addWidget(self.left_sort_desc_btn)
+        left_sort_layout.addWidget(self.left_sort_time_btn)
         # Add right margin to match scrollbar reserve
         right_spacer = QWidget()
         right_spacer.setFixedWidth(65)
@@ -815,24 +804,15 @@ class FileManagerWindow(QMainWindow):
             self.right_up_btn.maximumHeight()
         )
 
-        # Sort buttons for right pane (hidden by default)
-        self.right_sort_asc_btn = QPushButton("↑")
-        self.right_sort_asc_btn.setStyleSheet(
+        # Sort button for right pane (hidden by default)
+        self.right_sort_time_btn = QPushButton("↕")
+        self.right_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
         )
-        self.right_sort_asc_btn.setToolTip("Sort by oldest first")
-        self.right_sort_asc_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
-        self.right_sort_asc_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
-        self.right_sort_asc_btn.hide()
-
-        self.right_sort_desc_btn = QPushButton("↓")
-        self.right_sort_desc_btn.setStyleSheet(
-            "QPushButton { font-weight: bold; font-size: 18px; }"
-        )
-        self.right_sort_desc_btn.setToolTip("Sort by newest first")
-        self.right_sort_desc_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
-        self.right_sort_desc_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
-        self.right_sort_desc_btn.hide()
+        self.right_sort_time_btn.setToolTip("Sort the date/time")
+        self.right_sort_time_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_sort_time_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_sort_time_btn.hide()
 
         # Toggle dot files button for right pane
         self.right_toggle_hidden_btn = QPushButton("•")
@@ -872,8 +852,7 @@ class FileManagerWindow(QMainWindow):
         self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
         self.right_toggle_hidden_btn.clicked.connect(self.on_right_toggle_hidden)
         self.right_toggle_timestamp_btn.clicked.connect(self.on_right_toggle_timestamp)
-        self.right_sort_asc_btn.clicked.connect(self.on_right_sort_asc)
-        self.right_sort_desc_btn.clicked.connect(self.on_right_sort_desc)
+        self.right_sort_time_btn.clicked.connect(self.on_right_sort_time)
 
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -906,8 +885,7 @@ class FileManagerWindow(QMainWindow):
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         spacer.setStyleSheet("background: transparent; border: none;")
         right_sort_layout.addWidget(spacer)
-        right_sort_layout.addWidget(self.right_sort_asc_btn)
-        right_sort_layout.addWidget(self.right_sort_desc_btn)
+        right_sort_layout.addWidget(self.right_sort_time_btn)
         # Add right margin to match scrollbar reserve
         right_spacer = QWidget()
         right_spacer.setFixedWidth(65)
@@ -1360,29 +1338,22 @@ class FileManagerWindow(QMainWindow):
 
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
-            self.left_sort_asc_btn.show()
-            self.left_sort_desc_btn.show()
+            self.left_sort_time_btn.show()
             self.left_top_pad.hide()  # Hide top padding to make room for sort buttons
         else:
             # Hide timestamps and sort buttons, return to name sorting
-            self.left_sort_asc_btn.hide()
-            self.left_sort_desc_btn.hide()
+            self.left_sort_time_btn.hide()
             self.left_top_pad.show()  # Show top padding when sort buttons hidden
             self.left_proxy.sort_by_time = False
             self.left_proxy.invalidate()
 
         self.left_view.viewport().update()
 
-    def on_left_sort_asc(self):
-        """Sort left pane by oldest first."""
+    def on_left_sort_time(self):
+        """Toggle time sorting direction for left pane."""
         self.left_proxy.sort_by_time = True
-        self.left_proxy.time_ascending = True
-        self.left_proxy.invalidate()
-
-    def on_left_sort_desc(self):
-        """Sort left pane by newest first."""
-        self.left_proxy.sort_by_time = True
-        self.left_proxy.time_ascending = False
+        # Toggle between ascending and descending
+        self.left_proxy.time_ascending = not self.left_proxy.time_ascending
         self.left_proxy.invalidate()
 
     def _update_left_font(self):
@@ -1420,29 +1391,22 @@ class FileManagerWindow(QMainWindow):
 
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
-            self.right_sort_asc_btn.show()
-            self.right_sort_desc_btn.show()
+            self.right_sort_time_btn.show()
             self.right_top_pad.hide()  # Hide top padding to make room for sort buttons
         else:
             # Hide timestamps and sort buttons, return to name sorting
-            self.right_sort_asc_btn.hide()
-            self.right_sort_desc_btn.hide()
+            self.right_sort_time_btn.hide()
             self.right_top_pad.show()  # Show top padding when sort buttons hidden
             self.right_proxy.sort_by_time = False
             self.right_proxy.invalidate()
 
         self.right_view.viewport().update()
 
-    def on_right_sort_asc(self):
-        """Sort right pane by oldest first."""
+    def on_right_sort_time(self):
+        """Toggle time sorting direction for right pane."""
         self.right_proxy.sort_by_time = True
-        self.right_proxy.time_ascending = True
-        self.right_proxy.invalidate()
-
-    def on_right_sort_desc(self):
-        """Sort right pane by newest first."""
-        self.right_proxy.sort_by_time = True
-        self.right_proxy.time_ascending = False
+        # Toggle between ascending and descending
+        self.right_proxy.time_ascending = not self.right_proxy.time_ascending
         self.right_proxy.invalidate()
 
     def _update_right_font(self):
