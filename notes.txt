@@ -56,7 +56,8 @@ THERE should only ever be one.
 git commit -a --allow-empty-message -m ""
 
 left off here
-* do git pull on windows and ensure that the CMD button is still present and it works and test that the BASH button still launches git BASH.
-* when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
-* automatic updates
-* maybe add a button for diff
+[1] when move the one of the panes to be larger than the other it shows a horizontal scroll bar within.  maybe have a center button to reset the panes to be equal size
+[2] have a button that centers the panes
+[3] automatic updates
+[4] maybe add a button for diff
+[5] when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
