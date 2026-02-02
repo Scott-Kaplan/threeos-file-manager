@@ -709,7 +709,7 @@ class FileManagerWindow(QMainWindow):
 
         # Sort buttons row for left pane (below main buttons, above file list)
         left_sort_layout = QHBoxLayout()
-        left_sort_layout.setContentsMargins(0, 0, 0, 0)
+        left_sort_layout.setContentsMargins(0, 4, 0, 0)
         left_sort_layout.setSpacing(6)
         # Add left margin for name sort button
         left_margin = QWidget()
@@ -731,13 +731,13 @@ class FileManagerWindow(QMainWindow):
 
         left_layout = QVBoxLayout()
         left_layout.setContentsMargins(0, 0, 0, 0)
-        left_layout.setSpacing(6)
+        left_layout.setSpacing(2)
         left_layout.addLayout(left_path_layout)
         left_layout.addLayout(left_buttons_layout)
         left_layout.addLayout(left_sort_layout)
 
         self.left_top_pad = QWidget()
-        self.left_top_pad.setFixedHeight(4)
+        self.left_top_pad.setFixedHeight(0)
         self.left_top_pad.setStyleSheet("background: transparent; border: none;")
         left_layout.addWidget(self.left_top_pad)
 
@@ -942,7 +942,7 @@ class FileManagerWindow(QMainWindow):
 
         # Sort buttons row for right pane (below main buttons, above file list)
         right_sort_layout = QHBoxLayout()
-        right_sort_layout.setContentsMargins(0, 0, 0, 0)
+        right_sort_layout.setContentsMargins(0, 4, 0, 0)
         right_sort_layout.setSpacing(6)
         # Add left margin for name sort button
         left_margin = QWidget()
@@ -964,13 +964,13 @@ class FileManagerWindow(QMainWindow):
 
         right_layout = QVBoxLayout()
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.setSpacing(6)
+        right_layout.setSpacing(2)
         right_layout.addLayout(right_path_layout)
         right_layout.addLayout(right_buttons_layout)
         right_layout.addLayout(right_sort_layout)
 
         self.right_top_pad = QWidget()
-        self.right_top_pad.setFixedHeight(4)
+        self.right_top_pad.setFixedHeight(0)
         self.right_top_pad.setStyleSheet("background: transparent; border: none;")
         right_layout.addWidget(self.right_top_pad)
 
