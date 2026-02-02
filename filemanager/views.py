@@ -61,6 +61,7 @@ class MixedSortProxyModel(QSortFilterProxyModel):
         self.show_hidden = True  # Show hidden files by default
         self.sort_by_time = False  # False = name, True = time
         self.time_ascending = True  # True = oldest first, False = newest first
+        self.name_ascending = True  # True = A-Z, False = Z-A
 
     def lessThan(self, left, right):
         # Get the file system model
@@ -80,7 +81,10 @@ class MixedSortProxyModel(QSortFilterProxyModel):
             left_data = source_model.fileName(left)
             right_data = source_model.fileName(right)
             # Compare names case-insensitively
-            return left_data.lower() < right_data.lower()
+            if self.name_ascending:
+                return left_data.lower() < right_data.lower()
+            else:
+                return left_data.lower() > right_data.lower()
 
     def filterAcceptsRow(self, source_row, source_parent):
         # Get the file system model
@@ -590,13 +594,28 @@ class FileManagerWindow(QMainWindow):
         self.left_root_btn.setMaximumHeight(self.left_home_btn.maximumHeight())
 
         # Toggle timestamp button for left pane
+        # Toggle name button for left pane
+        self.left_toggle_name_btn = QPushButton("N")
+        self.left_toggle_name_btn.setCheckable(True)
+        self.left_toggle_name_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
+        )
+        self.left_toggle_name_btn.setToolTip("Toggle names of files/directories")
+        self.left_toggle_name_btn.setMinimumSize(
+            self.left_up_btn.minimumSizeHint()
+        )
+        self.left_toggle_name_btn.setMaximumHeight(
+            self.left_up_btn.maximumHeight()
+        )
+
         self.left_toggle_timestamp_btn = QPushButton("T")
         self.left_toggle_timestamp_btn.setCheckable(True)
         self.left_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
-        self.left_toggle_timestamp_btn.setToolTip("Toggle timestamps")
+        self.left_toggle_timestamp_btn.setToolTip("Toggle date & time of files/directories")
         self.left_toggle_timestamp_btn.setMinimumSize(
             self.left_up_btn.minimumSizeHint()
         )
@@ -604,12 +623,21 @@ class FileManagerWindow(QMainWindow):
             self.left_up_btn.maximumHeight()
         )
 
-        # Sort button for left pane (hidden by default)
+        # Sort buttons for left pane (hidden by default)
+        self.left_sort_name_btn = QPushButton("↕")
+        self.left_sort_name_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.left_sort_name_btn.setToolTip("Sort files/directories")
+        self.left_sort_name_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_sort_name_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+        self.left_sort_name_btn.hide()
+        
         self.left_sort_time_btn = QPushButton("↕")
         self.left_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
         )
-        self.left_sort_time_btn.setToolTip("Sort the date/time")
+        self.left_sort_time_btn.setToolTip("Sort date/time")
         self.left_sort_time_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_sort_time_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_sort_time_btn.hide()
@@ -651,7 +679,9 @@ class FileManagerWindow(QMainWindow):
         self.left_zoom_in_btn.clicked.connect(self.on_left_zoom_in)
         self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
         self.left_toggle_hidden_btn.clicked.connect(self.on_left_toggle_hidden)
+        self.left_toggle_name_btn.clicked.connect(self.on_left_toggle_name)
         self.left_toggle_timestamp_btn.clicked.connect(self.on_left_toggle_timestamp)
+        self.left_sort_name_btn.clicked.connect(self.on_left_sort_name)
         self.left_sort_time_btn.clicked.connect(self.on_left_sort_time)
 
         left_path_layout = QHBoxLayout()
@@ -671,6 +701,7 @@ class FileManagerWindow(QMainWindow):
         ):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
+        left_buttons_layout.addWidget(self.left_toggle_name_btn)
         left_buttons_layout.addWidget(self.left_toggle_timestamp_btn)
         left_buttons_layout.addWidget(self.left_toggle_hidden_btn)
         left_buttons_layout.addWidget(self.left_zoom_out_btn)
@@ -680,6 +711,12 @@ class FileManagerWindow(QMainWindow):
         left_sort_layout = QHBoxLayout()
         left_sort_layout.setContentsMargins(0, 0, 0, 0)
         left_sort_layout.setSpacing(6)
+        # Add left margin for name sort button
+        left_margin = QWidget()
+        left_margin.setFixedWidth(5)
+        left_margin.setStyleSheet("background: transparent; border: none;")
+        left_sort_layout.addWidget(left_margin)
+        left_sort_layout.addWidget(self.left_sort_name_btn)
         # Add spacing to align with timestamp column (not all the way right)
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -790,13 +827,28 @@ class FileManagerWindow(QMainWindow):
         self.right_root_btn.setMaximumHeight(self.right_home_btn.maximumHeight())
 
         # Toggle timestamp button for right pane
+        # Toggle name button for right pane
+        self.right_toggle_name_btn = QPushButton("N")
+        self.right_toggle_name_btn.setCheckable(True)
+        self.right_toggle_name_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
+        )
+        self.right_toggle_name_btn.setToolTip("Toggle names of files/directories")
+        self.right_toggle_name_btn.setMinimumSize(
+            self.right_up_btn.minimumSizeHint()
+        )
+        self.right_toggle_name_btn.setMaximumHeight(
+            self.right_up_btn.maximumHeight()
+        )
+
         self.right_toggle_timestamp_btn = QPushButton("T")
         self.right_toggle_timestamp_btn.setCheckable(True)
         self.right_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
-        self.right_toggle_timestamp_btn.setToolTip("Toggle timestamps")
+        self.right_toggle_timestamp_btn.setToolTip("Toggle date & time of files/directories")
         self.right_toggle_timestamp_btn.setMinimumSize(
             self.right_up_btn.minimumSizeHint()
         )
@@ -804,12 +856,21 @@ class FileManagerWindow(QMainWindow):
             self.right_up_btn.maximumHeight()
         )
 
-        # Sort button for right pane (hidden by default)
+        # Sort buttons for right pane (hidden by default)
+        self.right_sort_name_btn = QPushButton("↕")
+        self.right_sort_name_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 18px; }"
+        )
+        self.right_sort_name_btn.setToolTip("Sort files/directories")
+        self.right_sort_name_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_sort_name_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+        self.right_sort_name_btn.hide()
+        
         self.right_sort_time_btn = QPushButton("↕")
         self.right_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
         )
-        self.right_sort_time_btn.setToolTip("Sort the date/time")
+        self.right_sort_time_btn.setToolTip("Sort date/time")
         self.right_sort_time_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_sort_time_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_sort_time_btn.hide()
@@ -851,7 +912,9 @@ class FileManagerWindow(QMainWindow):
         self.right_zoom_in_btn.clicked.connect(self.on_right_zoom_in)
         self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
         self.right_toggle_hidden_btn.clicked.connect(self.on_right_toggle_hidden)
+        self.right_toggle_name_btn.clicked.connect(self.on_right_toggle_name)
         self.right_toggle_timestamp_btn.clicked.connect(self.on_right_toggle_timestamp)
+        self.right_sort_name_btn.clicked.connect(self.on_right_sort_name)
         self.right_sort_time_btn.clicked.connect(self.on_right_sort_time)
 
         right_path_layout = QHBoxLayout()
@@ -871,6 +934,7 @@ class FileManagerWindow(QMainWindow):
         ):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
+        right_buttons_layout.addWidget(self.right_toggle_name_btn)
         right_buttons_layout.addWidget(self.right_toggle_timestamp_btn)
         right_buttons_layout.addWidget(self.right_toggle_hidden_btn)
         right_buttons_layout.addWidget(self.right_zoom_out_btn)
@@ -880,6 +944,12 @@ class FileManagerWindow(QMainWindow):
         right_sort_layout = QHBoxLayout()
         right_sort_layout.setContentsMargins(0, 0, 0, 0)
         right_sort_layout.setSpacing(6)
+        # Add left margin for name sort button
+        left_margin = QWidget()
+        left_margin.setFixedWidth(5)
+        left_margin.setStyleSheet("background: transparent; border: none;")
+        right_sort_layout.addWidget(left_margin)
+        right_sort_layout.addWidget(self.right_sort_name_btn)
         # Add spacing to align with timestamp column (not all the way right)
         spacer = QWidget()
         spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -1330,6 +1400,17 @@ class FileManagerWindow(QMainWindow):
         self.left_proxy.show_hidden = self.left_toggle_hidden_btn.isChecked()
         self.left_proxy.invalidateFilter()
 
+    def on_left_toggle_name(self):
+        """Toggle name display and sort button in left pane."""
+        show = self.left_toggle_name_btn.isChecked()
+        
+        if show:
+            # Show name sort button
+            self.left_sort_name_btn.show()
+        else:
+            # Hide name sort button
+            self.left_sort_name_btn.hide()
+
     def on_left_toggle_timestamp(self):
         """Toggle timestamp display in left pane."""
         show = not self.left_delegate.show_timestamps
@@ -1348,6 +1429,12 @@ class FileManagerWindow(QMainWindow):
             self.left_proxy.invalidate()
 
         self.left_view.viewport().update()
+
+    def on_left_sort_name(self):
+        """Toggle name sorting direction for left pane."""
+        # Toggle between ascending and descending
+        self.left_proxy.name_ascending = not self.left_proxy.name_ascending
+        self.left_proxy.invalidate()
 
     def on_left_sort_time(self):
         """Toggle time sorting direction for left pane."""
@@ -1383,6 +1470,17 @@ class FileManagerWindow(QMainWindow):
         self.right_proxy.show_hidden = self.right_toggle_hidden_btn.isChecked()
         self.right_proxy.invalidateFilter()
 
+    def on_right_toggle_name(self):
+        """Toggle name display and sort button in right pane."""
+        show = self.right_toggle_name_btn.isChecked()
+        
+        if show:
+            # Show name sort button
+            self.right_sort_name_btn.show()
+        else:
+            # Hide name sort button
+            self.right_sort_name_btn.hide()
+
     def on_right_toggle_timestamp(self):
         """Toggle timestamp display in right pane."""
         show = not self.right_delegate.show_timestamps
@@ -1401,6 +1499,12 @@ class FileManagerWindow(QMainWindow):
             self.right_proxy.invalidate()
 
         self.right_view.viewport().update()
+
+    def on_right_sort_name(self):
+        """Toggle name sorting direction for right pane."""
+        # Toggle between ascending and descending
+        self.right_proxy.name_ascending = not self.right_proxy.name_ascending
+        self.right_proxy.invalidate()
 
     def on_right_sort_time(self):
         """Toggle time sorting direction for right pane."""
