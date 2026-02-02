@@ -591,8 +591,10 @@ class FileManagerWindow(QMainWindow):
 
         # Toggle timestamp button for left pane
         self.left_toggle_timestamp_btn = QPushButton("T")
+        self.left_toggle_timestamp_btn.setCheckable(True)
         self.left_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.left_toggle_timestamp_btn.setToolTip("Toggle timestamps")
         self.left_toggle_timestamp_btn.setMinimumSize(
@@ -800,8 +802,10 @@ class FileManagerWindow(QMainWindow):
 
         # Toggle timestamp button for right pane
         self.right_toggle_timestamp_btn = QPushButton("T")
+        self.right_toggle_timestamp_btn.setCheckable(True)
         self.right_toggle_timestamp_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.right_toggle_timestamp_btn.setToolTip("Toggle timestamps")
         self.right_toggle_timestamp_btn.setMinimumSize(
@@ -1352,6 +1356,7 @@ class FileManagerWindow(QMainWindow):
         """Toggle timestamp display in left pane."""
         show = not self.left_delegate.show_timestamps
         self.left_delegate.show_timestamps = show
+        self.left_toggle_timestamp_btn.setChecked(show)
 
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
@@ -1411,6 +1416,7 @@ class FileManagerWindow(QMainWindow):
         """Toggle timestamp display in right pane."""
         show = not self.right_delegate.show_timestamps
         self.right_delegate.show_timestamps = show
+        self.right_toggle_timestamp_btn.setChecked(show)
 
         if show:
             # Show timestamps and sort buttons (but don't change sorting yet)
