@@ -644,6 +644,7 @@ class FileManagerWindow(QMainWindow):
         self.left_toggle_hidden_btn = QPushButton("•")
         self.left_toggle_hidden_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.left_toggle_hidden_btn.setToolTip("Toggle hidden files")
         self.left_toggle_hidden_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
@@ -875,6 +876,7 @@ class FileManagerWindow(QMainWindow):
         self.right_toggle_hidden_btn = QPushButton("•")
         self.right_toggle_hidden_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.right_toggle_hidden_btn.setToolTip("Toggle hidden files")
         self.right_toggle_hidden_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
