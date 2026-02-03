@@ -602,12 +602,8 @@ class FileManagerWindow(QMainWindow):
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.left_toggle_name_btn.setToolTip("Toggle names of files/directories")
-        self.left_toggle_name_btn.setMinimumSize(
-            self.left_up_btn.minimumSizeHint()
-        )
-        self.left_toggle_name_btn.setMaximumHeight(
-            self.left_up_btn.maximumHeight()
-        )
+        self.left_toggle_name_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_toggle_name_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
 
         self.left_toggle_timestamp_btn = QPushButton("T")
         self.left_toggle_timestamp_btn.setCheckable(True)
@@ -615,7 +611,9 @@ class FileManagerWindow(QMainWindow):
             "QPushButton { font-weight: bold; font-size: 16px; }"
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
-        self.left_toggle_timestamp_btn.setToolTip("Toggle date & time of files/directories")
+        self.left_toggle_timestamp_btn.setToolTip(
+            "Toggle date & time of files/directories"
+        )
         self.left_toggle_timestamp_btn.setMinimumSize(
             self.left_up_btn.minimumSizeHint()
         )
@@ -632,7 +630,7 @@ class FileManagerWindow(QMainWindow):
         self.left_sort_name_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_sort_name_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_sort_name_btn.hide()
-        
+
         self.left_sort_time_btn = QPushButton("↕")
         self.left_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
@@ -835,12 +833,8 @@ class FileManagerWindow(QMainWindow):
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
         self.right_toggle_name_btn.setToolTip("Toggle names of files/directories")
-        self.right_toggle_name_btn.setMinimumSize(
-            self.right_up_btn.minimumSizeHint()
-        )
-        self.right_toggle_name_btn.setMaximumHeight(
-            self.right_up_btn.maximumHeight()
-        )
+        self.right_toggle_name_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_toggle_name_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
 
         self.right_toggle_timestamp_btn = QPushButton("T")
         self.right_toggle_timestamp_btn.setCheckable(True)
@@ -848,7 +842,9 @@ class FileManagerWindow(QMainWindow):
             "QPushButton { font-weight: bold; font-size: 16px; }"
             "QPushButton:checked { background-color: #e8e8e8; }"
         )
-        self.right_toggle_timestamp_btn.setToolTip("Toggle date & time of files/directories")
+        self.right_toggle_timestamp_btn.setToolTip(
+            "Toggle date & time of files/directories"
+        )
         self.right_toggle_timestamp_btn.setMinimumSize(
             self.right_up_btn.minimumSizeHint()
         )
@@ -865,7 +861,7 @@ class FileManagerWindow(QMainWindow):
         self.right_sort_name_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_sort_name_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_sort_name_btn.hide()
-        
+
         self.right_sort_time_btn = QPushButton("↕")
         self.right_sort_time_btn.setStyleSheet(
             "QPushButton { font-weight: bold; font-size: 18px; }"
@@ -1403,7 +1399,7 @@ class FileManagerWindow(QMainWindow):
     def on_left_toggle_name(self):
         """Toggle name display and sort button in left pane."""
         show = self.left_toggle_name_btn.isChecked()
-        
+
         if show:
             # Show name sort button
             self.left_sort_name_btn.show()
@@ -1432,6 +1428,7 @@ class FileManagerWindow(QMainWindow):
 
     def on_left_sort_name(self):
         """Toggle name sorting direction for left pane."""
+        self.left_proxy.sort_by_time = False
         # Toggle between ascending and descending
         self.left_proxy.name_ascending = not self.left_proxy.name_ascending
         self.left_proxy.invalidate()
@@ -1473,7 +1470,7 @@ class FileManagerWindow(QMainWindow):
     def on_right_toggle_name(self):
         """Toggle name display and sort button in right pane."""
         show = self.right_toggle_name_btn.isChecked()
-        
+
         if show:
             # Show name sort button
             self.right_sort_name_btn.show()
@@ -1502,6 +1499,7 @@ class FileManagerWindow(QMainWindow):
 
     def on_right_sort_name(self):
         """Toggle name sorting direction for right pane."""
+        self.right_proxy.sort_by_time = False
         # Toggle between ascending and descending
         self.right_proxy.name_ascending = not self.right_proxy.name_ascending
         self.right_proxy.invalidate()

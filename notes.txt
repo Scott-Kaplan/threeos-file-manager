@@ -56,8 +56,8 @@ THERE should only ever be one.
 git commit -a --allow-empty-message -m ""
 
 left off here
-[1] when move the one of the panes to be larger than the other it shows a horizontal scroll bar within.  maybe have a center button to reset the panes to be equal size
-[2] have a button that centers the panes
-[3] automatic updates
-[4] maybe add a button for diff
-[5] when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
+[0] automatic updates
+
+[1] maybe do this: when move the one of the panes to be larger than the other it shows a horizontal scroll bar within the smaller one.  maybe have a center button to reset the panes to be equal size
+[2] maybe do this: add a button for diff
+[3] maybe do this: when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
