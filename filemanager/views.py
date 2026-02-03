@@ -58,7 +58,7 @@ class MixedSortProxyModel(QSortFilterProxyModel):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.show_hidden = True  # Show hidden files by default
+        self.show_hidden = False  # Hide hidden files by default
         self.sort_by_time = False  # False = name, True = time
         self.time_ascending = True  # True = oldest first, False = newest first
         self.name_ascending = True  # True = A-Z, False = Z-A
@@ -650,7 +650,7 @@ class FileManagerWindow(QMainWindow):
         self.left_toggle_hidden_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_toggle_hidden_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
         self.left_toggle_hidden_btn.setCheckable(True)
-        self.left_toggle_hidden_btn.setChecked(True)  # Show hidden by default
+        self.left_toggle_hidden_btn.setChecked(False)  # Hide hidden files by default
 
         # Zoom buttons for left pane
         self.left_zoom_in_btn = QPushButton("+")
@@ -882,7 +882,7 @@ class FileManagerWindow(QMainWindow):
         self.right_toggle_hidden_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_toggle_hidden_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
         self.right_toggle_hidden_btn.setCheckable(True)
-        self.right_toggle_hidden_btn.setChecked(True)  # Show hidden by default
+        self.right_toggle_hidden_btn.setChecked(False)  # Hide hidden files by default
 
         # Zoom buttons for right pane
         self.right_zoom_in_btn = QPushButton("+")
