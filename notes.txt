@@ -11,6 +11,10 @@ This .exe fixes all of the above issues
 pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt main.py
 ** the only drawback is that there is an "_internal" directory at the same level as DualPaneFileManager.exe which is 114MB
 
+
+to create on ubuntu
+pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.png main.py
+
 # to run on ubuntu
 source .venv/bin.activate or source .venv/bin/activate
 python dev.py

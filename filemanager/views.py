@@ -11,6 +11,7 @@ from PySide6.QtCore import (
     QTimer,
     QSortFilterProxyModel,
     QFileInfo,
+    QDir,
 )
 from PySide6.QtGui import (
     QColor,
@@ -529,6 +530,8 @@ class FileManagerWindow(QMainWindow):
         self.left_model = QFileSystemModel()
         self.left_model.setRootPath("")
         self.left_model.setReadOnly(False)  # Allow renaming
+        # Allow the model to see hidden files; proxy will filter them
+        self.left_model.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden)
 
         # Use proxy model to sort files and folders together
         self.left_proxy = MixedSortProxyModel()
@@ -761,6 +764,8 @@ class FileManagerWindow(QMainWindow):
         self.right_model = QFileSystemModel()
         self.right_model.setRootPath("")
         self.right_model.setReadOnly(False)  # Allow renaming
+        # Allow the model to see hidden files; proxy will filter them
+        self.right_model.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden)
 
         # Use proxy model to sort files and folders together
         self.right_proxy = MixedSortProxyModel()
