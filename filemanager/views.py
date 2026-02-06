@@ -1002,6 +1002,7 @@ class FileManagerWindow(QMainWindow):
         self.splitter.setStyleSheet("QSplitter::handle { background: transparent; }")
 
         self.actions = FileActions(self)
+        self.clipboard_path = None  # Store copied file/folder path for Ctrl+C/Ctrl+V
         self.buttons_layout = QHBoxLayout()
         self.buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout.setSpacing(12)
@@ -1148,6 +1149,13 @@ class FileManagerWindow(QMainWindow):
 
         self.delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self)
         self.delete_shortcut.activated.connect(self.actions.delete_item)
+
+        # Add clipboard shortcuts for copy/paste in same directory
+        self.clipboard_copy_shortcut = QShortcut(QKeySequence("Ctrl+C"), self)
+        self.clipboard_copy_shortcut.activated.connect(self.actions.copy_to_clipboard)
+
+        self.clipboard_paste_shortcut = QShortcut(QKeySequence("Ctrl+V"), self)
+        self.clipboard_paste_shortcut.activated.connect(self.actions.paste_from_clipboard)
 
         # setup hot reload for QSS
         self.setup_hot_reload()

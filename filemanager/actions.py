@@ -146,6 +146,14 @@ class FileActions:
             view.setCurrentIndex(index)
             view.scrollTo(index)
 
+    def _select_and_rename_item(self, view, item_path):
+        """Helper to select an item and put it in rename mode."""
+        index = self._get_model_index(view, item_path)
+        if index.isValid():
+            view.setCurrentIndex(index)
+            view.scrollTo(index)
+            view.edit(index)
+
     def create_directory(self):
         view, active_dir = self.get_active_view_and_path()
         new_dir = os.path.join(active_dir, "NewFolder")
@@ -312,3 +320,65 @@ class FileActions:
                 )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
+
+    def copy_to_clipboard(self):
+        """Copy selected file/folder path to internal clipboard (Ctrl+C)."""
+        view, _ = self.get_active_view_and_path()
+        index = view.currentIndex()
+        if not index.isValid():
+            return
+        path = self._get_file_path(view, index)
+        self.parent.clipboard_path = os.path.normpath(path)
+
+    def paste_from_clipboard(self):
+        """Paste file/folder from clipboard to same directory (Ctrl+V)."""
+        if self.parent.clipboard_path is None:
+            return
+        
+        src = self.parent.clipboard_path
+        if not os.path.exists(src):
+            QMessageBox.warning(
+                self.parent, "Error", "The copied item no longer exists."
+            )
+            self.parent.clipboard_path = None
+            return
+        
+        # Get the current directory from the active view
+        view, current_dir = self.get_active_view_and_path()
+        
+        # Create destination path with unique name
+        src_name = os.path.basename(src)
+        dest_path = self._get_unique_path(current_dir, src_name)
+        
+        try:
+            if os.path.isdir(src):
+                shutil.copytree(src, dest_path)
+            else:
+                shutil.copy2(src, dest_path)
+            
+            # Select the newly pasted item and start rename mode
+            QTimer.singleShot(
+                100, lambda: self._select_and_rename_item(view, dest_path)
+            )
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
+    
+    def _get_unique_path(self, directory, filename):
+        """Generate a unique filename by appending _copy or _copy (n)."""
+        name, ext = os.path.splitext(filename)
+        
+        # Try adding _copy first
+        new_name = f"{name}_copy{ext}"
+        new_path = os.path.join(directory, new_name)
+        
+        if not os.path.exists(new_path):
+            return new_path
+        
+        # If _copy exists, try _copy (1), _copy (2), etc.
+        counter = 1
+        while True:
+            new_name = f"{name}_copy ({counter}){ext}"
+            new_path = os.path.join(directory, new_name)
+            if not os.path.exists(new_path):
+                return new_path
+            counter += 1
