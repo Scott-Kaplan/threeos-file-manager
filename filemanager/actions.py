@@ -321,6 +321,116 @@ class FileActions:
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 
+    def show_in_explorer(self):
+        """Show the selected file/folder in the native file explorer with Windows context menu access."""
+        import sys, subprocess
+        
+        view, _ = self.get_active_view_and_path()
+        index = view.currentIndex()
+        if not index.isValid():
+            return
+        path = self._get_file_path(view, index)
+        path = os.path.normpath(path)
+
+        try:
+            if sys.platform.startswith("win"):
+                # Use Windows Explorer's /select flag to open Explorer and select the file
+                # This allows the user to then right-click and get the native context menu
+                subprocess.Popen(['explorer', '/select,', path])
+            elif sys.platform.startswith("darwin"):
+                # macOS: reveal in Finder
+                subprocess.Popen(['open', '-R', path])
+            else:
+                # Linux: open parent directory (context menu varies by desktop environment)
+                parent_dir = os.path.dirname(path)
+                subprocess.Popen(['xdg-open', parent_dir])
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
+
+    def show_properties(self):
+        """Show the properties dialog for the selected file/folder."""
+        import sys, subprocess
+        
+        view, _ = self.get_active_view_and_path()
+        index = view.currentIndex()
+        if not index.isValid():
+            return
+        path = self._get_file_path(view, index)
+        path = os.path.normpath(path)
+
+        try:
+            if sys.platform.startswith("win"):
+                # Use Windows API via ctypes to show properties dialog
+                import ctypes
+                from ctypes import wintypes
+                
+                # Define SHELLEXECUTEINFO structure
+                class SHELLEXECUTEINFO(ctypes.Structure):
+                    _fields_ = [
+                        ('cbSize', wintypes.DWORD),
+                        ('fMask', wintypes.ULONG),
+                        ('hwnd', wintypes.HWND),
+                        ('lpVerb', wintypes.LPCWSTR),
+                        ('lpFile', wintypes.LPCWSTR),
+                        ('lpParameters', wintypes.LPCWSTR),
+                        ('lpDirectory', wintypes.LPCWSTR),
+                        ('nShow', ctypes.c_int),
+                        ('hInstApp', wintypes.HINSTANCE),
+                        ('lpIDList', ctypes.c_void_p),
+                        ('lpClass', wintypes.LPCWSTR),
+                        ('hkeyClass', wintypes.HKEY),
+                        ('dwHotKey', wintypes.DWORD),
+                        ('hIconOrMonitor', wintypes.HANDLE),
+                        ('hProcess', wintypes.HANDLE),
+                    ]
+                
+                SEE_MASK_INVOKEIDLIST = 0x0000000C
+                SEE_MASK_NOCLOSEPROCESS = 0x00000040
+                SEE_MASK_FLAG_NO_UI = 0x00000400
+                
+                sei = SHELLEXECUTEINFO()
+                sei.cbSize = ctypes.sizeof(sei)
+                sei.fMask = SEE_MASK_INVOKEIDLIST | SEE_MASK_NOCLOSEPROCESS
+                sei.hwnd = None
+                sei.lpVerb = "properties"
+                sei.lpFile = path
+                sei.lpParameters = None
+                sei.lpDirectory = None
+                sei.nShow = 1
+                sei.hInstApp = None
+                
+                ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(sei))
+                
+            elif sys.platform.startswith("darwin"):
+                # macOS: show info window
+                subprocess.Popen(['open', '-a', 'Finder', path])
+                # Use AppleScript to show Get Info
+                applescript = f'''
+                tell application "Finder"
+                    activate
+                    open information window of (POSIX file "{path}" as alias)
+                end tell
+                '''
+                subprocess.Popen(['osascript', '-e', applescript])
+            else:
+                # Linux: try different file managers
+                # Try Nautilus (GNOME) first
+                try:
+                    subprocess.Popen(['nautilus', '--properties', path])
+                except FileNotFoundError:
+                    # Try Dolphin (KDE)
+                    try:
+                        subprocess.Popen(['dolphin', '--select', '--properties', path])
+                    except FileNotFoundError:
+                        # Fallback: just open the file manager
+                        QMessageBox.warning(
+                            self.parent,
+                            "Info",
+                            "Properties dialog may not be supported on this desktop environment."
+                        )
+        except Exception as e:
+            QMessageBox.warning(self.parent, "Error", str(e))
+
     def copy_to_clipboard(self):
         """Copy selected file/folder path to internal clipboard (Ctrl+C)."""
         view, _ = self.get_active_view_and_path()

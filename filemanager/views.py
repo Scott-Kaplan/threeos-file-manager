@@ -1669,6 +1669,10 @@ class FileManagerWindow(QMainWindow):
             vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
             vscode_action.triggered.connect(self.actions.open_with_vscode)
 
+            if sys.platform.startswith("win"):
+                explorer_action = menu.addAction("Show in File Explorer")
+                explorer_action.triggered.connect(self.actions.show_in_explorer)
+
             menu.addSeparator()
 
             copy_action = menu.addAction("Copy to Other Pane")
@@ -1681,6 +1685,11 @@ class FileManagerWindow(QMainWindow):
 
             delete_action = menu.addAction("Delete")
             delete_action.triggered.connect(self.actions.delete_item)
+
+            menu.addSeparator()
+
+            properties_action = menu.addAction("Properties")
+            properties_action.triggered.connect(self.actions.show_properties)
         else:
             # Context menu for empty space
             new_dir_action = menu.addAction("New Directory")
@@ -1727,6 +1736,10 @@ class FileManagerWindow(QMainWindow):
             vscode_action = menu.addAction(self._vscode_icon, "Open with Code")
             vscode_action.triggered.connect(self.actions.open_with_vscode)
 
+            if sys.platform.startswith("win"):
+                explorer_action = menu.addAction("Show in File Explorer")
+                explorer_action.triggered.connect(self.actions.show_in_explorer)
+
             menu.addSeparator()
 
             copy_action = menu.addAction("Copy to Other Pane")
@@ -1739,6 +1752,11 @@ class FileManagerWindow(QMainWindow):
 
             delete_action = menu.addAction("Delete")
             delete_action.triggered.connect(self.actions.delete_item)
+
+            menu.addSeparator()
+
+            properties_action = menu.addAction("Properties")
+            properties_action.triggered.connect(self.actions.show_properties)
         else:
             # Context menu for empty space
             new_dir_action = menu.addAction("New Directory")
