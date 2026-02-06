@@ -100,6 +100,21 @@ class MixedSortProxyModel(QSortFilterProxyModel):
         return True
 
 
+class ResizableListView(QListView):
+    """Custom QListView that properly handles resizing to update item wrapping."""
+    
+    def __init__(self, parent=None):
+        super().__init__(parent)
+    
+    def resizeEvent(self, event):
+        """Override resizeEvent to trigger item layout updates when view is resized."""
+        super().resizeEvent(event)
+        # Schedule visual updates for all visible items
+        # This ensures text wrapping recalculates based on new width
+        if self.model():
+            self.scheduleDelayedItemsLayout()
+
+
 class FileItemDelegate(QStyledItemDelegate):
     """Custom delegate to draw selection background with proper margins for scrollbar."""
 
@@ -564,7 +579,7 @@ class FileManagerWindow(QMainWindow):
         self.left_proxy.setSourceModel(self.left_model)
         self.left_proxy.sort(0, Qt.AscendingOrder)
 
-        self.left_view = QListView()
+        self.left_view = ResizableListView()
         self.left_view.setModel(self.left_proxy)
         self.left_view.setSelectionMode(QListView.SingleSelection)
         self.left_view.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -798,7 +813,7 @@ class FileManagerWindow(QMainWindow):
         self.right_proxy.setSourceModel(self.right_model)
         self.right_proxy.sort(0, Qt.AscendingOrder)
 
-        self.right_view = QListView()
+        self.right_view = ResizableListView()
         self.right_view.setModel(self.right_proxy)
         self.right_view.setSelectionMode(QListView.SingleSelection)
         self.right_view.setContextMenuPolicy(Qt.CustomContextMenu)
