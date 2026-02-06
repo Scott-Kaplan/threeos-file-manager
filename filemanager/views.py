@@ -101,10 +101,13 @@ class MixedSortProxyModel(QSortFilterProxyModel):
 
 
 class ResizableListView(QListView):
-    """Custom QListView that properly handles resizing to update item wrapping."""
+    """Custom QListView that properly handles resizing to update item wrapping and supports drag-and-drop."""
     
     def __init__(self, parent=None):
         super().__init__(parent)
+        # Enable dragging files to external applications
+        self.setDragEnabled(True)
+        self.setDragDropMode(QListView.DragOnly)
     
     def resizeEvent(self, event):
         """Override resizeEvent to trigger item layout updates when view is resized."""
@@ -113,6 +116,38 @@ class ResizableListView(QListView):
         # This ensures text wrapping recalculates based on new width
         if self.model():
             self.scheduleDelayedItemsLayout()
+    
+    def startDrag(self, supportedActions):
+        """Override startDrag to provide file URLs to external applications."""
+        from PySide6.QtCore import QMimeData, QUrl, Qt
+        from PySide6.QtGui import QDrag
+        
+        # Get the selected index
+        index = self.currentIndex()
+        if not index.isValid():
+            return
+        
+        # Get the source index from proxy model
+        source_index = index
+        if hasattr(index.model(), "mapToSource"):
+            source_index = index.model().mapToSource(index)
+        
+        # Get the file path
+        if hasattr(source_index.model(), "filePath"):
+            file_path = source_index.model().filePath(source_index)
+        else:
+            return
+        
+        # Create mime data with file URL
+        # QUrl.fromLocalFile properly handles spaces and special characters
+        mime_data = QMimeData()
+        file_url = QUrl.fromLocalFile(file_path)
+        mime_data.setUrls([file_url])
+        
+        # Create and execute the drag
+        drag = QDrag(self)
+        drag.setMimeData(mime_data)
+        drag.exec_(Qt.CopyAction)
 
 
 class FileItemDelegate(QStyledItemDelegate):
