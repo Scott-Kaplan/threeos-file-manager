@@ -163,6 +163,26 @@ class FileItemDelegate(QStyledItemDelegate):
             )
             icon.paint(painter, icon_rect)
 
+        # Calculate timestamp width if timestamps are enabled
+        timestamp_width = 0
+        timestamp = ""
+        if self.show_timestamps and self.model:
+            # Get the source index from proxy model
+            source_index = index
+            if hasattr(index.model(), "mapToSource"):
+                source_index = index.model().mapToSource(index)
+
+            # Get file info from the source model
+            file_info = self.model.fileInfo(source_index)
+            if file_info:
+                modified = file_info.lastModified()
+                timestamp = modified.toString("M/d/yyyy h:mmap")
+                
+                # Calculate timestamp width
+                from PySide6.QtGui import QFontMetrics
+                fm = QFontMetrics(option.font)
+                timestamp_width = fm.horizontalAdvance(timestamp) + 15  # Add some spacing
+
         # Draw the text with wrapping
         text = index.data(Qt.DisplayRole)
         if text:
@@ -176,7 +196,7 @@ class FileItemDelegate(QStyledItemDelegate):
             text_rect = QRect(
                 adjusted_option.rect.x() + icon_width,
                 adjusted_option.rect.y() + 2,
-                adjusted_option.rect.width() - icon_width - 10,
+                adjusted_option.rect.width() - icon_width - 10 - timestamp_width,
                 adjusted_option.rect.height() - 4,
             )
 
@@ -186,35 +206,23 @@ class FileItemDelegate(QStyledItemDelegate):
             painter.restore()
 
         # If timestamps are enabled, paint the modification time on the right
-        if self.show_timestamps and self.model:
-            # Get the source index from proxy model
-            source_index = index
-            if hasattr(index.model(), "mapToSource"):
-                source_index = index.model().mapToSource(index)
+        if self.show_timestamps and timestamp:
+            painter.save()
+            if option.state & QStyle.State_Selected:
+                painter.setPen(QColor(0, 0, 0))  # Black text for selected items
+            else:
+                painter.setPen(QColor(128, 128, 128))  # Gray text for normal items
 
-            # Get file info from the source model
-            file_info = self.model.fileInfo(source_index)
-            if file_info:
-                modified = file_info.lastModified()
-                timestamp = modified.toString("M/d/yyyy h:mmap")
-
-                # Draw timestamp on the right side
-                painter.save()
-                if option.state & QStyle.State_Selected:
-                    painter.setPen(QColor(0, 0, 0))  # Black text for selected items
-                else:
-                    painter.setPen(QColor(128, 128, 128))  # Gray text for normal items
-
-                timestamp_rect = QRect(
-                    adjusted_option.rect.x(),
-                    adjusted_option.rect.y(),
-                    adjusted_option.rect.width() - 5,
-                    adjusted_option.rect.height(),
-                )
-                painter.drawText(
-                    timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp
-                )
-                painter.restore()
+            timestamp_rect = QRect(
+                adjusted_option.rect.x(),
+                adjusted_option.rect.y(),
+                adjusted_option.rect.width() - 5,
+                adjusted_option.rect.height(),
+            )
+            painter.drawText(
+                timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp
+            )
+            painter.restore()
 
     def sizeHint(self, option, index):
         # Calculate size hint based on text wrapping
@@ -228,9 +236,27 @@ class FileItemDelegate(QStyledItemDelegate):
                 size.setHeight(36)
             return size
 
-        # Calculate available width for text (accounting for icon and scrollbar reserve)
+        # Calculate timestamp width if timestamps are enabled
+        timestamp_width = 0
+        if self.show_timestamps and self.model:
+            # Get the source index from proxy model
+            source_index = index
+            if hasattr(index.model(), "mapToSource"):
+                source_index = index.model().mapToSource(index)
+
+            # Get file info from the source model
+            file_info = self.model.fileInfo(source_index)
+            if file_info:
+                modified = file_info.lastModified()
+                timestamp = modified.toString("M/d/yyyy h:mmap")
+                
+                # Calculate timestamp width
+                fm = QFontMetrics(option.font)
+                timestamp_width = fm.horizontalAdvance(timestamp) + 15  # Add some spacing
+
+        # Calculate available width for text (accounting for icon, scrollbar reserve, and timestamp)
         icon_width = option.decorationSize.width() + 8  # Icon + spacing
-        available_width = option.rect.width() - self.scrollbar_reserve - icon_width - 10
+        available_width = option.rect.width() - self.scrollbar_reserve - icon_width - 10 - timestamp_width
 
         # Use QFontMetrics to calculate wrapped text height
         fm = QFontMetrics(option.font)
