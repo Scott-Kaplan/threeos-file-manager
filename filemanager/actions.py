@@ -324,7 +324,7 @@ class FileActions:
     def show_in_explorer(self):
         """Show the selected file/folder in the native file explorer with Windows context menu access."""
         import sys, subprocess
-        
+
         view, _ = self.get_active_view_and_path()
         index = view.currentIndex()
         if not index.isValid():
@@ -336,21 +336,21 @@ class FileActions:
             if sys.platform.startswith("win"):
                 # Use Windows Explorer's /select flag to open Explorer and select the file
                 # This allows the user to then right-click and get the native context menu
-                subprocess.Popen(['explorer', '/select,', path])
+                subprocess.Popen(["explorer", "/select,", path])
             elif sys.platform.startswith("darwin"):
                 # macOS: reveal in Finder
-                subprocess.Popen(['open', '-R', path])
+                subprocess.Popen(["open", "-R", path])
             else:
                 # Linux: open parent directory (context menu varies by desktop environment)
                 parent_dir = os.path.dirname(path)
-                subprocess.Popen(['xdg-open', parent_dir])
+                subprocess.Popen(["xdg-open", parent_dir])
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
 
     def show_properties(self):
         """Show the properties dialog for the selected file/folder."""
         import sys, subprocess
-        
+
         view, _ = self.get_active_view_and_path()
         index = view.currentIndex()
         if not index.isValid():
@@ -363,31 +363,31 @@ class FileActions:
                 # Use Windows API via ctypes to show properties dialog
                 import ctypes
                 from ctypes import wintypes
-                
+
                 # Define SHELLEXECUTEINFO structure
                 class SHELLEXECUTEINFO(ctypes.Structure):
                     _fields_ = [
-                        ('cbSize', wintypes.DWORD),
-                        ('fMask', wintypes.ULONG),
-                        ('hwnd', wintypes.HWND),
-                        ('lpVerb', wintypes.LPCWSTR),
-                        ('lpFile', wintypes.LPCWSTR),
-                        ('lpParameters', wintypes.LPCWSTR),
-                        ('lpDirectory', wintypes.LPCWSTR),
-                        ('nShow', ctypes.c_int),
-                        ('hInstApp', wintypes.HINSTANCE),
-                        ('lpIDList', ctypes.c_void_p),
-                        ('lpClass', wintypes.LPCWSTR),
-                        ('hkeyClass', wintypes.HKEY),
-                        ('dwHotKey', wintypes.DWORD),
-                        ('hIconOrMonitor', wintypes.HANDLE),
-                        ('hProcess', wintypes.HANDLE),
+                        ("cbSize", wintypes.DWORD),
+                        ("fMask", wintypes.ULONG),
+                        ("hwnd", wintypes.HWND),
+                        ("lpVerb", wintypes.LPCWSTR),
+                        ("lpFile", wintypes.LPCWSTR),
+                        ("lpParameters", wintypes.LPCWSTR),
+                        ("lpDirectory", wintypes.LPCWSTR),
+                        ("nShow", ctypes.c_int),
+                        ("hInstApp", wintypes.HINSTANCE),
+                        ("lpIDList", ctypes.c_void_p),
+                        ("lpClass", wintypes.LPCWSTR),
+                        ("hkeyClass", wintypes.HKEY),
+                        ("dwHotKey", wintypes.DWORD),
+                        ("hIconOrMonitor", wintypes.HANDLE),
+                        ("hProcess", wintypes.HANDLE),
                     ]
-                
+
                 SEE_MASK_INVOKEIDLIST = 0x0000000C
                 SEE_MASK_NOCLOSEPROCESS = 0x00000040
                 SEE_MASK_FLAG_NO_UI = 0x00000400
-                
+
                 sei = SHELLEXECUTEINFO()
                 sei.cbSize = ctypes.sizeof(sei)
                 sei.fMask = SEE_MASK_INVOKEIDLIST | SEE_MASK_NOCLOSEPROCESS
@@ -398,35 +398,35 @@ class FileActions:
                 sei.lpDirectory = None
                 sei.nShow = 1
                 sei.hInstApp = None
-                
+
                 ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(sei))
-                
+
             elif sys.platform.startswith("darwin"):
                 # macOS: show info window
-                subprocess.Popen(['open', '-a', 'Finder', path])
+                subprocess.Popen(["open", "-a", "Finder", path])
                 # Use AppleScript to show Get Info
-                applescript = f'''
+                applescript = f"""
                 tell application "Finder"
                     activate
                     open information window of (POSIX file "{path}" as alias)
                 end tell
-                '''
-                subprocess.Popen(['osascript', '-e', applescript])
+                """
+                subprocess.Popen(["osascript", "-e", applescript])
             else:
                 # Linux: try different file managers
                 # Try Nautilus (GNOME) first
                 try:
-                    subprocess.Popen(['nautilus', '--properties', path])
+                    subprocess.Popen(["nautilus", "--properties", path])
                 except FileNotFoundError:
                     # Try Dolphin (KDE)
                     try:
-                        subprocess.Popen(['dolphin', '--select', '--properties', path])
+                        subprocess.Popen(["dolphin", "--select", "--properties", path])
                     except FileNotFoundError:
                         # Fallback: just open the file manager
                         QMessageBox.warning(
                             self.parent,
                             "Info",
-                            "Properties dialog may not be supported on this desktop environment."
+                            "Properties dialog may not be supported on this desktop environment.",
                         )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
@@ -444,7 +444,7 @@ class FileActions:
         """Paste file/folder from clipboard to same directory (Ctrl+V)."""
         if self.parent.clipboard_path is None:
             return
-        
+
         src = self.parent.clipboard_path
         if not os.path.exists(src):
             QMessageBox.warning(
@@ -452,38 +452,38 @@ class FileActions:
             )
             self.parent.clipboard_path = None
             return
-        
+
         # Get the current directory from the active view
         view, current_dir = self.get_active_view_and_path()
-        
+
         # Create destination path with unique name
         src_name = os.path.basename(src)
         dest_path = self._get_unique_path(current_dir, src_name)
-        
+
         try:
             if os.path.isdir(src):
                 shutil.copytree(src, dest_path)
             else:
                 shutil.copy2(src, dest_path)
-            
+
             # Select the newly pasted item and start rename mode
             QTimer.singleShot(
                 100, lambda: self._select_and_rename_item(view, dest_path)
             )
         except Exception as e:
             QMessageBox.warning(self.parent, "Error", str(e))
-    
+
     def _get_unique_path(self, directory, filename):
         """Generate a unique filename by appending _copy or _copy (n)."""
         name, ext = os.path.splitext(filename)
-        
+
         # Try adding _copy first
         new_name = f"{name}_copy{ext}"
         new_path = os.path.join(directory, new_name)
-        
+
         if not os.path.exists(new_path):
             return new_path
-        
+
         # If _copy exists, try _copy (1), _copy (2), etc.
         counter = 1
         while True:

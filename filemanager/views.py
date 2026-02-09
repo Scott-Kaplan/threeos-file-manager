@@ -102,13 +102,13 @@ class MixedSortProxyModel(QSortFilterProxyModel):
 
 class ResizableListView(QListView):
     """Custom QListView that properly handles resizing to update item wrapping and supports drag-and-drop."""
-    
+
     def __init__(self, parent=None):
         super().__init__(parent)
         # Enable dragging files to external applications
         self.setDragEnabled(True)
         self.setDragDropMode(QListView.DragOnly)
-    
+
     def resizeEvent(self, event):
         """Override resizeEvent to trigger item layout updates when view is resized."""
         super().resizeEvent(event)
@@ -116,34 +116,34 @@ class ResizableListView(QListView):
         # This ensures text wrapping recalculates based on new width
         if self.model():
             self.scheduleDelayedItemsLayout()
-    
+
     def startDrag(self, supportedActions):
         """Override startDrag to provide file URLs to external applications."""
         from PySide6.QtCore import QMimeData, QUrl, Qt
         from PySide6.QtGui import QDrag
-        
+
         # Get the selected index
         index = self.currentIndex()
         if not index.isValid():
             return
-        
+
         # Get the source index from proxy model
         source_index = index
         if hasattr(index.model(), "mapToSource"):
             source_index = index.model().mapToSource(index)
-        
+
         # Get the file path
         if hasattr(source_index.model(), "filePath"):
             file_path = source_index.model().filePath(source_index)
         else:
             return
-        
+
         # Create mime data with file URL
         # QUrl.fromLocalFile properly handles spaces and special characters
         mime_data = QMimeData()
         file_url = QUrl.fromLocalFile(file_path)
         mime_data.setUrls([file_url])
-        
+
         # Create and execute the drag
         drag = QDrag(self)
         drag.setMimeData(mime_data)
@@ -227,11 +227,14 @@ class FileItemDelegate(QStyledItemDelegate):
             if file_info:
                 modified = file_info.lastModified()
                 timestamp = modified.toString("M/d/yyyy h:mmap")
-                
+
                 # Calculate timestamp width
                 from PySide6.QtGui import QFontMetrics
+
                 fm = QFontMetrics(option.font)
-                timestamp_width = fm.horizontalAdvance(timestamp) + 15  # Add some spacing
+                timestamp_width = (
+                    fm.horizontalAdvance(timestamp) + 15
+                )  # Add some spacing
 
         # Draw the text with wrapping
         text = index.data(Qt.DisplayRole)
@@ -269,9 +272,7 @@ class FileItemDelegate(QStyledItemDelegate):
                 adjusted_option.rect.width() - 5,
                 adjusted_option.rect.height(),
             )
-            painter.drawText(
-                timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp
-            )
+            painter.drawText(timestamp_rect, Qt.AlignRight | Qt.AlignVCenter, timestamp)
             painter.restore()
 
     def sizeHint(self, option, index):
@@ -299,14 +300,22 @@ class FileItemDelegate(QStyledItemDelegate):
             if file_info:
                 modified = file_info.lastModified()
                 timestamp = modified.toString("M/d/yyyy h:mmap")
-                
+
                 # Calculate timestamp width
                 fm = QFontMetrics(option.font)
-                timestamp_width = fm.horizontalAdvance(timestamp) + 15  # Add some spacing
+                timestamp_width = (
+                    fm.horizontalAdvance(timestamp) + 15
+                )  # Add some spacing
 
         # Calculate available width for text (accounting for icon, scrollbar reserve, and timestamp)
         icon_width = option.decorationSize.width() + 8  # Icon + spacing
-        available_width = option.rect.width() - self.scrollbar_reserve - icon_width - 10 - timestamp_width
+        available_width = (
+            option.rect.width()
+            - self.scrollbar_reserve
+            - icon_width
+            - 10
+            - timestamp_width
+        )
 
         # Use QFontMetrics to calculate wrapped text height
         fm = QFontMetrics(option.font)
@@ -607,7 +616,9 @@ class FileManagerWindow(QMainWindow):
         self.left_model.setRootPath("")
         self.left_model.setReadOnly(False)  # Allow renaming
         # Allow the model to see hidden files; proxy will filter them
-        self.left_model.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden)
+        self.left_model.setFilter(
+            QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden
+        )
 
         # Use proxy model to sort files and folders together
         self.left_proxy = MixedSortProxyModel()
@@ -684,6 +695,18 @@ class FileManagerWindow(QMainWindow):
         self.left_toggle_name_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
         self.left_toggle_name_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
 
+        self.left_compare_btn = QPushButton("C")
+        self.left_compare_btn.setCheckable(True)
+        self.left_compare_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
+        )
+        self.left_compare_btn.setToolTip(
+            "Compare mode: Select 2 files/folders to compare in Beyond Compare"
+        )
+        self.left_compare_btn.setMinimumSize(self.left_up_btn.minimumSizeHint())
+        self.left_compare_btn.setMaximumHeight(self.left_up_btn.maximumHeight())
+
         self.left_toggle_timestamp_btn = QPushButton("T")
         self.left_toggle_timestamp_btn.setCheckable(True)
         self.left_toggle_timestamp_btn.setStyleSheet(
@@ -758,6 +781,7 @@ class FileManagerWindow(QMainWindow):
         self.left_zoom_out_btn.clicked.connect(self.on_left_zoom_out)
         self.left_toggle_hidden_btn.clicked.connect(self.on_left_toggle_hidden)
         self.left_toggle_name_btn.clicked.connect(self.on_left_toggle_name)
+        self.left_compare_btn.clicked.connect(self.on_left_compare)
         self.left_toggle_timestamp_btn.clicked.connect(self.on_left_toggle_timestamp)
         self.left_sort_name_btn.clicked.connect(self.on_left_sort_name)
         self.left_sort_time_btn.clicked.connect(self.on_left_sort_time)
@@ -779,6 +803,7 @@ class FileManagerWindow(QMainWindow):
         ):
             left_buttons_layout.addWidget(w)
         left_buttons_layout.addStretch()
+        left_buttons_layout.addWidget(self.left_compare_btn)
         left_buttons_layout.addWidget(self.left_toggle_name_btn)
         left_buttons_layout.addWidget(self.left_toggle_timestamp_btn)
         left_buttons_layout.addWidget(self.left_toggle_hidden_btn)
@@ -841,7 +866,9 @@ class FileManagerWindow(QMainWindow):
         self.right_model.setRootPath("")
         self.right_model.setReadOnly(False)  # Allow renaming
         # Allow the model to see hidden files; proxy will filter them
-        self.right_model.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden)
+        self.right_model.setFilter(
+            QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot | QDir.Hidden
+        )
 
         # Use proxy model to sort files and folders together
         self.right_proxy = MixedSortProxyModel()
@@ -918,6 +945,18 @@ class FileManagerWindow(QMainWindow):
         self.right_toggle_name_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
         self.right_toggle_name_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
 
+        self.right_compare_btn = QPushButton("C")
+        self.right_compare_btn.setCheckable(True)
+        self.right_compare_btn.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 16px; }"
+            "QPushButton:checked { background-color: #e8e8e8; }"
+        )
+        self.right_compare_btn.setToolTip(
+            "Compare mode: Select 2 files/folders to compare in Beyond Compare"
+        )
+        self.right_compare_btn.setMinimumSize(self.right_up_btn.minimumSizeHint())
+        self.right_compare_btn.setMaximumHeight(self.right_up_btn.maximumHeight())
+
         self.right_toggle_timestamp_btn = QPushButton("T")
         self.right_toggle_timestamp_btn.setCheckable(True)
         self.right_toggle_timestamp_btn.setStyleSheet(
@@ -992,6 +1031,7 @@ class FileManagerWindow(QMainWindow):
         self.right_zoom_out_btn.clicked.connect(self.on_right_zoom_out)
         self.right_toggle_hidden_btn.clicked.connect(self.on_right_toggle_hidden)
         self.right_toggle_name_btn.clicked.connect(self.on_right_toggle_name)
+        self.right_compare_btn.clicked.connect(self.on_right_compare)
         self.right_toggle_timestamp_btn.clicked.connect(self.on_right_toggle_timestamp)
         self.right_sort_name_btn.clicked.connect(self.on_right_sort_name)
         self.right_sort_time_btn.clicked.connect(self.on_right_sort_time)
@@ -1013,6 +1053,7 @@ class FileManagerWindow(QMainWindow):
         ):
             right_buttons_layout.addWidget(w)
         right_buttons_layout.addStretch()
+        right_buttons_layout.addWidget(self.right_compare_btn)
         right_buttons_layout.addWidget(self.right_toggle_name_btn)
         right_buttons_layout.addWidget(self.right_toggle_timestamp_btn)
         right_buttons_layout.addWidget(self.right_toggle_hidden_btn)
@@ -1079,6 +1120,8 @@ class FileManagerWindow(QMainWindow):
 
         self.actions = FileActions(self)
         self.clipboard_path = None  # Store copied file/folder path for Ctrl+C/Ctrl+V
+        self.compare_mode = False  # Compare mode active across both panes
+        self.compare_selections = []  # Track selected files for comparison
         self.buttons_layout = QHBoxLayout()
         self.buttons_layout.setContentsMargins(0, 0, 0, 0)
         self.buttons_layout.setSpacing(12)
@@ -1231,7 +1274,9 @@ class FileManagerWindow(QMainWindow):
         self.clipboard_copy_shortcut.activated.connect(self.actions.copy_to_clipboard)
 
         self.clipboard_paste_shortcut = QShortcut(QKeySequence("Ctrl+V"), self)
-        self.clipboard_paste_shortcut.activated.connect(self.actions.paste_from_clipboard)
+        self.clipboard_paste_shortcut.activated.connect(
+            self.actions.paste_from_clipboard
+        )
 
         # setup hot reload for QSS
         self.setup_hot_reload()
@@ -1380,9 +1425,28 @@ class FileManagerWindow(QMainWindow):
             open_file(path)
 
     def on_left_selection_changed(self, selected, deselected):
-        """Clear right selection when left gets selected."""
+        """Handle left selection changes - clear right selection or track compares."""
         if selected.indexes():
-            self.right_view.clearSelection()
+            if self.compare_mode:
+                # In compare mode, track selections from either pane
+                source_index = self.left_proxy.mapToSource(selected.indexes()[0])
+                path = self.left_model.filePath(source_index)
+
+                if path not in self.compare_selections:
+                    self.compare_selections.append(path)
+
+                    # If we have 2 selections, launch Beyond Compare
+                    if len(self.compare_selections) == 2:
+                        self._launch_beyond_compare(
+                            self.compare_selections[0], self.compare_selections[1]
+                        )
+                        # Reset compare mode for both panes
+                        self.compare_selections = []
+                        self.compare_mode = False
+                        self.left_compare_btn.setChecked(False)
+                        self.right_compare_btn.setChecked(False)
+            else:
+                self.right_view.clearSelection()
 
     def on_right_double_click(self, index):
         # Map proxy index to source model index
@@ -1394,9 +1458,29 @@ class FileManagerWindow(QMainWindow):
             open_file(path)
 
     def on_right_selection_changed(self, selected, deselected):
-        """Clear left selection when right gets selected."""
+        """Handle right selection changes - clear left selection or track compares."""
         if selected.indexes():
-            self.left_view.clearSelection()
+            if self.compare_mode:
+                # In compare mode, track selections from either pane
+                source_index = self.right_proxy.mapToSource(selected.indexes()[0])
+                path = self.right_model.filePath(source_index)
+
+                if path not in self.compare_selections:
+                    self.compare_selections.append(path)
+
+                    # If we have 2 selections, launch Beyond Compare
+                    if len(self.compare_selections) == 2:
+                        self._launch_beyond_compare(
+                            self.compare_selections[0], self.compare_selections[1]
+                        )
+                        # Reset compare mode for both panes
+                        self.compare_selections = []
+                        self.compare_mode = False
+                        self.left_compare_btn.setChecked(False)
+                        self.right_compare_btn.setChecked(False)
+            else:
+                self.left_view.clearSelection()
+                self.left_view.clearSelection()
 
     def on_left_home(self):
         home = os.path.expanduser("~")
@@ -1498,6 +1582,22 @@ class FileManagerWindow(QMainWindow):
             # Hide name sort button
             self.left_sort_name_btn.hide()
 
+    def on_left_compare(self):
+        """Toggle compare mode - works across both panes."""
+        self.compare_mode = self.left_compare_btn.isChecked()
+        # Sync the other pane's button
+        self.right_compare_btn.setChecked(self.compare_mode)
+
+        if self.compare_mode:
+            # Reset selections when entering compare mode
+            self.compare_selections = []
+            # Clear both views so user starts fresh
+            self.left_view.clearSelection()
+            self.right_view.clearSelection()
+        else:
+            # Clear selections when exiting compare mode
+            self.compare_selections = []
+
     def on_left_toggle_timestamp(self):
         """Toggle timestamp display in left pane."""
         show = not self.left_delegate.show_timestamps
@@ -1568,6 +1668,22 @@ class FileManagerWindow(QMainWindow):
         else:
             # Hide name sort button
             self.right_sort_name_btn.hide()
+
+    def on_right_compare(self):
+        """Toggle compare mode - works across both panes."""
+        self.compare_mode = self.right_compare_btn.isChecked()
+        # Sync the other pane's button
+        self.left_compare_btn.setChecked(self.compare_mode)
+
+        if self.compare_mode:
+            # Reset selections when entering compare mode
+            self.compare_selections = []
+            # Clear both views so user starts fresh
+            self.left_view.clearSelection()
+            self.right_view.clearSelection()
+        else:
+            # Clear selections when exiting compare mode
+            self.compare_selections = []
 
     def on_right_toggle_timestamp(self):
         """Toggle timestamp display in right pane."""
@@ -1779,3 +1895,100 @@ class FileManagerWindow(QMainWindow):
                 term_action.triggered.connect(self.actions.launch_terminal)
 
         menu.exec(self.right_view.viewport().mapToGlobal(position))
+
+    def _launch_beyond_compare(self, path1, path2):
+        """Launch Beyond Compare to compare two files or folders."""
+        import subprocess
+        import shutil
+        from PySide6.QtWidgets import QMessageBox
+
+        # Normalize paths
+        path1 = os.path.normpath(path1)
+        path2 = os.path.normpath(path2)
+
+        try:
+            # Try to find Beyond Compare executable
+            bc_exe = None
+
+            # First, try shutil.which for bcompare and BCompare
+            for cmd in ["bcompare", "BCompare", "BComp"]:
+                bc_exe = shutil.which(cmd)
+                if bc_exe:
+                    break
+
+            if not bc_exe and sys.platform.startswith("win"):
+                # Check Windows registry for installation path
+                import winreg
+
+                try:
+                    # Check HKEY_CURRENT_USER first
+                    key = winreg.OpenKey(
+                        winreg.HKEY_CURRENT_USER,
+                        r"Software\Scooter Software\Beyond Compare",
+                    )
+                    install_dir = winreg.QueryValueEx(key, "ExePath")[0]
+                    winreg.CloseKey(key)
+                    if os.path.exists(install_dir):
+                        bc_exe = install_dir
+                except:
+                    pass
+
+                if not bc_exe:
+                    # Check HKEY_LOCAL_MACHINE
+                    try:
+                        key = winreg.OpenKey(
+                            winreg.HKEY_LOCAL_MACHINE,
+                            r"Software\Scooter Software\Beyond Compare",
+                        )
+                        install_dir = winreg.QueryValueEx(key, "ExePath")[0]
+                        winreg.CloseKey(key)
+                        if os.path.exists(install_dir):
+                            bc_exe = install_dir
+                    except:
+                        pass
+
+                if not bc_exe:
+                    # Check 32-bit registry on 64-bit Windows
+                    try:
+                        key = winreg.OpenKey(
+                            winreg.HKEY_LOCAL_MACHINE,
+                            r"Software\WOW6432Node\Scooter Software\Beyond Compare",
+                        )
+                        install_dir = winreg.QueryValueEx(key, "ExePath")[0]
+                        winreg.CloseKey(key)
+                        if os.path.exists(install_dir):
+                            bc_exe = install_dir
+                    except:
+                        pass
+
+                # Fallback: check common installation paths
+                if not bc_exe:
+                    bc_paths = [
+                        r"C:\Program Files\Beyond Compare 4\BCompare.exe",
+                        r"C:\Program Files (x86)\Beyond Compare 4\BCompare.exe",
+                        r"C:\Program Files\Beyond Compare 5\BCompare.exe",
+                        r"C:\Program Files (x86)\Beyond Compare 5\BCompare.exe",
+                        r"C:\Program Files\Beyond Compare 3\BCompare.exe",
+                        r"C:\Program Files (x86)\Beyond Compare 3\BCompare.exe",
+                    ]
+                    for bc_path in bc_paths:
+                        if os.path.exists(bc_path):
+                            bc_exe = bc_path
+                            break
+            elif not bc_exe and sys.platform.startswith("darwin"):
+                bc_exe = "/Applications/Beyond Compare.app/Contents/MacOS/bcomp"
+                if not os.path.exists(bc_exe):
+                    bc_exe = None
+
+            if bc_exe:
+                subprocess.Popen([bc_exe, path1, path2])
+            else:
+                QMessageBox.warning(
+                    self,
+                    "Error",
+                    "Beyond Compare not found. Please install Beyond Compare or ensure 'bcompare' is in PATH.",
+                )
+        except Exception as e:
+            QMessageBox.warning(
+                self, "Error", f"Failed to launch Beyond Compare: {str(e)}"
+            )
