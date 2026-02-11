@@ -591,8 +591,13 @@ class FileManagerWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Dual Pane File Manager")
 
-        # Set custom window icon
-        self.setWindowIcon(self.style().standardIcon(QStyle.SP_DirIcon))
+        # Set custom window icon from resources
+        icon_path = self._get_resource_path(os.path.join("resources", "icon.ico"))
+        if os.path.exists(icon_path):
+            self.setWindowIcon(QIcon(icon_path))
+        else:
+            # Fallback to standard icon if custom icon not found
+            self.setWindowIcon(self.style().standardIcon(QStyle.SP_DirIcon))
 
         # Restore window geometry from last session
         self._restore_window_state()
@@ -1729,6 +1734,15 @@ class FileManagerWindow(QMainWindow):
         # Scale icon size proportionally with font size
         icon_size = int(self.right_font_size * 1.8)
         self.right_view.setIconSize(QSize(icon_size, icon_size))
+
+    def _get_resource_path(self, relative_path):
+        """Get absolute path to resource, works for dev and for PyInstaller"""
+        try:
+            # PyInstaller creates a temp folder and stores path in _MEIPASS
+            base_path = sys._MEIPASS
+        except Exception:
+            base_path = os.path.abspath(".")
+        return os.path.join(base_path, relative_path)
 
     def _get_vscode_icon(self):
         """Try to load the VS Code icon from the installation directory."""
