@@ -1995,7 +1995,11 @@ class FileManagerWindow(QMainWindow):
                     bc_exe = None
 
             if bc_exe:
-                subprocess.Popen([bc_exe, path1, path2])
+                # On Windows, use CREATE_NO_WINDOW to prevent console window from appearing
+                if sys.platform.startswith("win"):
+                    subprocess.Popen([bc_exe, path1, path2], creationflags=subprocess.CREATE_NO_WINDOW)
+                else:
+                    subprocess.Popen([bc_exe, path1, path2])
             else:
                 QMessageBox.warning(
                     self,

@@ -311,7 +311,11 @@ class FileActions:
                         vscode_exe = None
 
             if vscode_exe:
-                subprocess.Popen([vscode_exe, path])
+                # On Windows, use CREATE_NO_WINDOW to prevent console window from appearing
+                if sys.platform.startswith("win"):
+                    subprocess.Popen([vscode_exe, path], creationflags=subprocess.CREATE_NO_WINDOW)
+                else:
+                    subprocess.Popen([vscode_exe, path])
             else:
                 QMessageBox.warning(
                     self.parent,
@@ -336,7 +340,7 @@ class FileActions:
             if sys.platform.startswith("win"):
                 # Use Windows Explorer's /select flag to open Explorer and select the file
                 # This allows the user to then right-click and get the native context menu
-                subprocess.Popen(["explorer", "/select,", path])
+                subprocess.Popen(["explorer", "/select,", path], creationflags=subprocess.CREATE_NO_WINDOW)
             elif sys.platform.startswith("darwin"):
                 # macOS: reveal in Finder
                 subprocess.Popen(["open", "-R", path])
