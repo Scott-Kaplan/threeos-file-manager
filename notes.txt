@@ -1,22 +1,11 @@
-# to create a portable DualPaneFileManager
-
-This .exe creation creates 3 problems
-pyinstaller --onefile --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt main.py
-[1] It takes 11 seconds to launch
-[2] As soon as pinning this to the taskbar in windows 11 and launching it from there, aquasnap does not work on it.
-[3] when right clicking it shows as DualPaneFileManager, not "Dual Pane File Manager"
-[4] The .exe is large, its 46.3MB
-
-This .exe fixes all of the above issues
-pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt main.py
-#avoid the prompt
-pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.ico --version-file=version_info.txt --noconfirm main.py
-# the only drawback is that there is an "_internal" directory at the same level as DualPaneFileManager.exe which is 112MB
-
+---------------------------------------
 to create on ubuntu
+---------------------------------------
 pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.png main.py
 
-# to run on ubuntu
+---------------------------------------
+to run on ubuntu
+---------------------------------------
 source .venv/bin.activate or source .venv/bin/activate
 python dev.py
 
@@ -49,9 +38,10 @@ pip install --upgrade pip
 pip install PySide6 (this gave errors but for some reason the next command worked)
 python dev.py
 
------
+-----------------------------------------------------------------------------------------
 hot reload is not closing the previous app after a change
 and it is launching a new one, causing there to be multiple file managers open at a time.
+-----------------------------------------------------------------------------------------
 if I control C python dev.py the previous ones aren't closing which means they must 
 be launching in the background which is bad. tell claude this.
 ***** SOLUTION *****:  there were multiple terminals open in VSC that had python dev.py in them
@@ -60,9 +50,8 @@ THERE should only ever be one.
 
 git commit -a --allow-empty-message -m ""
 
-left off here
-[0] automatic updates
+To build "Dual Pane File Manager.exe" on Windows
+pyinstaller DualPaneFileManager.spec --noconfirm
 
-[1] maybe do this: when move the one of the panes to be larger than the other it shows a horizontal scroll bar within the smaller one.  maybe have a center button to reset the panes to be equal size
-[2] maybe do this: add a button for diff
-[3] maybe do this: when moving a protected file, like from C:\ get an error. but it does make a copy which is correct.  not sure if this is worth fixing
+clean rebuild (removes old files first) on Windows
+rm -rf dist/DualPaneFileManager && pyinstaller DualPaneFileManager.spec --noconfirm
