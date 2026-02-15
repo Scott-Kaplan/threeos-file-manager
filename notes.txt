@@ -1,7 +1,9 @@
----------------------------------------
-to create on ubuntu
----------------------------------------
-pyinstaller --onedir --windowed --name "DualPaneFileManager" --icon=filemanager.png main.py
+
+#create distributable ubuntu mate 24.04 dual pane file manager
+pyinstaller DualPaneFileManager.ubuntu.spec --noconfirm
+
+# create distributable ubuntu mate 24.04 dual pane file manager with a clean rebuild
+rm -rf build dist && pyinstaller DualPaneFileManager.ubuntu.spec --noconfirm
 
 ---------------------------------------
 to run on ubuntu
@@ -26,7 +28,7 @@ pip install PySide6
 pip install psutil
 pip install watchdog
 pip install send2trash
-
+pip install pyinstaller
 
 # Then run your app with:
 python dev.py
