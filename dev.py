@@ -7,10 +7,14 @@ Notes:
     tracked PID to avoid leaving orphaned windows around.
 """
 
+import os
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+# Suppress harmless GTK module loading warnings
+os.environ['GTK_MODULES'] = ''
 
 import psutil
 from watchdog.events import FileSystemEventHandler

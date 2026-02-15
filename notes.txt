@@ -23,6 +23,10 @@ source .venv/bin/activate
 # now install PySide6 inside the venv
 pip install --upgrade pip
 pip install PySide6
+pip install psutil
+pip install watchdog
+pip install send2trash
+
 
 # Then run your app with:
 python dev.py
