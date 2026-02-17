@@ -1,20 +1,7 @@
-
-#create distributable ubuntu mate 24.04 dual pane file manager
-pyinstaller DualPaneFileManager.ubuntu.spec --noconfirm
-
-# create distributable ubuntu mate 24.04 dual pane file manager with a clean rebuild
-rm -rf build dist && pyinstaller DualPaneFileManager.ubuntu.spec --noconfirm
-
----------------------------------------
-to run on ubuntu
----------------------------------------
-source .venv/bin.activate or source .venv/bin/activate
-python dev.py
-
----------------------------------------
-first time git pull on Ubuntu
----------------------------------------
-sudo apt install python3.12-venv
+##STEP 1
+# initial first time setup
+# clone the repo: todo
+sudo apt install python3.12-venv # this installs a virtual environment for python on your computer
 
 # create a venv in your project folder
 python3 -m venv .venv
@@ -32,6 +19,28 @@ pip install pyinstaller
 
 # Then run your app with:
 python dev.py
+
+##STEP 2
+#to run on ubuntu
+source .venv/bin.activate or source .venv/bin/activate
+python dev.py
+
+##STEP 3
+# create distributable zip for end users
+bash -n packaging/ubuntu/install_launcher.sh && bash packaging/ubuntu/build_zip.sh && ls -lh dist/DualPaneFileManager/icon.png dist/DualPaneFileManager/icon.ico dist/DualPaneFileManager/install_launcher.sh
+# you should see this in the last 4 lines
+Created: dist/DualPaneFileManager-ubuntu-mate-24.04.zip
+-rw-rw-r-- 1 scott scott 3.4K Feb 16 20:10 dist/DualPaneFileManager/icon.ico
+-rw-rw-r-- 1 scott scott 1.4K Feb 16 20:10 dist/DualPaneFileManager/icon.png
+-rwxrwxr-x 1 scott scott 3.4K Feb 16 20:10 dist/DualPaneFileManager/install_launcher.sh
+
+##STEP 4
+# end-user install (no admin rights required)
+# 1) cd ~/Downloads (or your prefered directory)
+# 2) unzip DualPaneFileManager-ubuntu-mate-24.04.zip
+# 3) cd DualPaneFileManager
+# 4) bash install_launcher.sh
+
 
 ---------------------------------------
 first time git pull on the Mac Sequoia

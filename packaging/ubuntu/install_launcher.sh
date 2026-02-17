@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+APP_DIR="$SCRIPT_DIR"
+APP_BIN="$APP_DIR/DualPaneFileManager"
+PNG_ICON="$APP_DIR/icon.png"
+ICO_ICON="$APP_DIR/icon.ico"
+
+if [[ ! -x "$APP_BIN" ]]; then
+    echo "Error: executable not found at: $APP_BIN"
+    echo "Run this script from inside the extracted DualPaneFileManager folder."
+    exit 1
+fi
+
+ICON_PATH="$PNG_ICON"
+if [[ ! -f "$ICON_PATH" ]]; then
+    ALT_PNG="$APP_DIR/_internal/icon.png"
+    if [[ -f "$ALT_PNG" ]]; then
+        ICON_PATH="$ALT_PNG"
+    elif [[ -f "$ICO_ICON" ]]; then
+        ICON_PATH="$ICO_ICON"
+    elif [[ -f "$APP_DIR/_internal/icon.ico" ]]; then
+        ICON_PATH="$APP_DIR/_internal/icon.ico"
+    else
+        echo "Error: icon not found in app bundle"
+        exit 1
+    fi
+fi
+
+mkdir -p "$HOME/.local/share/applications"
+mkdir -p "$HOME/.local/share/icons/hicolor/256x256/apps"
+
+DESKTOP_FILE="$HOME/.local/share/applications/dual-pane-file-manager.desktop"
+cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Dual Pane File Manager
+Comment=Dual pane file manager
+Exec=$APP_BIN
+Path=$APP_DIR
+Icon=$ICON_PATH
+Terminal=false
+Categories=Utility;FileManager;
+StartupNotify=true
+EOF
+chmod +x "$DESKTOP_FILE"
+
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+fi
+
+pin_to_mate_panel() {
+    command -v gsettings >/dev/null 2>&1 || return 1
+
+    if ! gsettings writable org.mate.panel object-id-list >/dev/null 2>&1; then
+        return 1
+    fi
+
+    local object_id="dual-pane-file-manager"
+    local object_path="/org/mate/panel/objects/${object_id}/"
+    local existing
+    existing="$(gsettings get org.mate.panel object-id-list 2>/dev/null || true)"
+    [[ -n "$existing" ]] || return 1
+
+    if ! python3 - <<'PY' "$existing" "$object_id" >/tmp/dpfm-panel-list.txt
+import ast
+import sys
+raw = sys.argv[1]
+object_id = sys.argv[2]
+try:
+    items = ast.literal_eval(raw)
+except Exception:
+    print(raw)
+    raise SystemExit(1)
+if object_id not in items:
+    items.append(object_id)
+print(str(items))
+PY
+    then
+        return 1
+    fi
+
+    local updated
+    updated="$(cat /tmp/dpfm-panel-list.txt)"
+    rm -f /tmp/dpfm-panel-list.txt
+    gsettings set org.mate.panel object-id-list "$updated" || return 1
+
+    gsettings set "org.mate.panel.object:${object_path}" object-type 'launcher' || return 1
+    gsettings set "org.mate.panel.object:${object_path}" toplevel-id 'top' || true
+    gsettings set "org.mate.panel.object:${object_path}" position 0 || true
+    gsettings set "org.mate.panel.object:${object_path}" panel-right-stick false || true
+    gsettings set "org.mate.panel.object:${object_path}" locked false || true
+    gsettings set "org.mate.panel.object:${object_path}" launcher-location "$DESKTOP_FILE" || return 1
+
+    if command -v mate-panel >/dev/null 2>&1; then
+        mate-panel --replace >/dev/null 2>&1 &
+        disown || true
+    fi
+
+    return 0
+}
+
+if pin_to_mate_panel; then
+    echo "Launcher installed and pinned to MATE top panel."
+else
+    echo "Launcher installed to Applications menu."
+    echo "Auto-pin to MATE top panel could not be completed in this session."
+    echo "You can right-click the app in menu and choose: Add this launcher to panel"
+fi
+
+echo "Done. You can launch via: Dual Pane File Manager"
