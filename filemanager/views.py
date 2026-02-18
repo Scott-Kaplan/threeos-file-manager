@@ -7,6 +7,7 @@ from PySide6.QtCore import (
     QRect,
     QEvent,
     QPoint,
+    QSize,
     QFileSystemWatcher,
     QTimer,
     QSortFilterProxyModel,
@@ -1205,6 +1206,7 @@ class FileManagerWindow(QMainWindow):
         container = QWidget()
         container.setLayout(main_layout)
         self.setCentralWidget(container)
+        self._apply_platform_window_constraints()
 
         # create viewport-mounted thumbs for both panes
         self.left_thumb = ViewportThumb(self.left_view.viewport(), self.left_view)
@@ -1285,6 +1287,27 @@ class FileManagerWindow(QMainWindow):
 
         # setup hot reload for QSS
         self.setup_hot_reload()
+
+    def _apply_platform_window_constraints(self):
+        if sys.platform != "darwin":
+            return
+
+        self.setMinimumSize(640, 420)
+        self.splitter.setChildrenCollapsible(True)
+
+        central = self.centralWidget()
+        if central is not None:
+            central.setMinimumSize(0, 0)
+
+        for index in range(self.splitter.count()):
+            pane = self.splitter.widget(index)
+            if pane is not None:
+                pane.setMinimumSize(0, 0)
+
+    def minimumSizeHint(self):
+        if sys.platform == "darwin":
+            return QSize(640, 420)
+        return super().minimumSizeHint()
 
     # navigation helpers omitted for brevity (unchanged)
     def set_left_root(self, path, add_history=True):
