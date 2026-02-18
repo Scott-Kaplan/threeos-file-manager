@@ -19,7 +19,7 @@
             "path": "/bin/bash",
             "args": [
                 "--init-file",
-                "${workspaceFolder}/.vscode/venv-terminal.bashrc",
+                "${workspaceFolder}/.vscode/venv-terminal-mac.bashrc",
                 "-i"
             ]
         }
