@@ -1042,6 +1042,8 @@ class FileManagerWindow(QMainWindow):
         self.right_sort_name_btn.clicked.connect(self.on_right_sort_name)
         self.right_sort_time_btn.clicked.connect(self.on_right_sort_time)
 
+        self._apply_macos_toolbar_button_tweaks()
+
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
         right_path_layout.addWidget(self.right_pathbar)
@@ -1303,6 +1305,48 @@ class FileManagerWindow(QMainWindow):
             pane = self.splitter.widget(index)
             if pane is not None:
                 pane.setMinimumSize(0, 0)
+
+    def _apply_macos_toolbar_button_tweaks(self):
+        if sys.platform != "darwin":
+            return
+
+        left_height = self.left_up_btn.sizeHint().height()
+        right_height = self.right_up_btn.sizeHint().height()
+
+        left_buttons = [
+            self.left_root_btn,
+            self.left_home_btn,
+            self.left_compare_btn,
+            self.left_toggle_name_btn,
+            self.left_toggle_timestamp_btn,
+            self.left_toggle_hidden_btn,
+            self.left_zoom_out_btn,
+            self.left_zoom_in_btn,
+            self.left_sort_name_btn,
+            self.left_sort_time_btn,
+        ]
+        right_buttons = [
+            self.right_root_btn,
+            self.right_home_btn,
+            self.right_compare_btn,
+            self.right_toggle_name_btn,
+            self.right_toggle_timestamp_btn,
+            self.right_toggle_hidden_btn,
+            self.right_zoom_out_btn,
+            self.right_zoom_in_btn,
+            self.right_sort_name_btn,
+            self.right_sort_time_btn,
+        ]
+
+        target_width = 34
+
+        for button in left_buttons:
+            button.setFixedHeight(left_height)
+            button.setMinimumWidth(target_width)
+
+        for button in right_buttons:
+            button.setFixedHeight(right_height)
+            button.setMinimumWidth(target_width)
 
     def minimumSizeHint(self):
         if sys.platform == "darwin":
