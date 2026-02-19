@@ -324,7 +324,8 @@ class FileItemDelegate(QStyledItemDelegate):
             0, 0, available_width, 10000, Qt.AlignLeft | Qt.TextWordWrap, text
         )
 
-        height = max(rect.height() + 10, 36)  # Add padding, minimum 36
+        min_row_height = 44 if sys.platform == "darwin" else 36
+        height = max(rect.height() + 10, min_row_height)
         return QSize(option.rect.width(), height)
 
     def createEditor(self, parent, option, index):
@@ -1043,6 +1044,7 @@ class FileManagerWindow(QMainWindow):
         self.right_sort_time_btn.clicked.connect(self.on_right_sort_time)
 
         self._apply_macos_toolbar_button_tweaks()
+        self._apply_macos_default_pane_scale()
 
         right_path_layout = QHBoxLayout()
         right_path_layout.setContentsMargins(0, 0, 0, 0)
@@ -1347,6 +1349,15 @@ class FileManagerWindow(QMainWindow):
         for button in right_buttons:
             button.setFixedHeight(right_height)
             button.setMinimumWidth(target_width)
+
+    def _apply_macos_default_pane_scale(self):
+        if sys.platform != "darwin":
+            return
+
+        self.left_font_size = 14
+        self.right_font_size = 14
+        self._update_left_font()
+        self._update_right_font()
 
     def minimumSizeHint(self):
         if sys.platform == "darwin":
@@ -1712,7 +1723,8 @@ class FileManagerWindow(QMainWindow):
         font.setPointSize(self.left_font_size)
         self.left_view.setFont(font)
         # Scale icon size proportionally with font size
-        icon_size = int(self.left_font_size * 1.8)
+        icon_scale = 2.2 if sys.platform == "darwin" else 1.8
+        icon_size = int(self.left_font_size * icon_scale)
         self.left_view.setIconSize(QSize(icon_size, icon_size))
 
     def on_right_zoom_in(self):
@@ -1799,7 +1811,8 @@ class FileManagerWindow(QMainWindow):
         font.setPointSize(self.right_font_size)
         self.right_view.setFont(font)
         # Scale icon size proportionally with font size
-        icon_size = int(self.right_font_size * 1.8)
+        icon_scale = 2.2 if sys.platform == "darwin" else 1.8
+        icon_size = int(self.right_font_size * icon_scale)
         self.right_view.setIconSize(QSize(icon_size, icon_size))
 
     def _get_resource_path(self, relative_path):
