@@ -1722,6 +1722,8 @@ class FileManagerWindow(QMainWindow):
         font = QFont()
         font.setPointSize(self.left_font_size)
         self.left_view.setFont(font)
+        if sys.platform == "darwin":
+            self.left_pathbar.setFont(font)
         # Scale icon size proportionally with font size
         icon_scale = 2.2 if sys.platform == "darwin" else 1.8
         icon_size = int(self.left_font_size * icon_scale)
@@ -1810,6 +1812,8 @@ class FileManagerWindow(QMainWindow):
         font = QFont()
         font.setPointSize(self.right_font_size)
         self.right_view.setFont(font)
+        if sys.platform == "darwin":
+            self.right_pathbar.setFont(font)
         # Scale icon size proportionally with font size
         icon_scale = 2.2 if sys.platform == "darwin" else 1.8
         icon_size = int(self.right_font_size * icon_scale)
