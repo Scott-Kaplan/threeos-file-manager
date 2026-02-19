@@ -70,3 +70,31 @@ pyinstaller DualPaneFileManager.spec --noconfirm
 
 #clean rebuild (removes old files first) on Windows
 rm -rf dist/DualPaneFileManager && pyinstaller DualPaneFileManager.spec --noconfirm
+
+
+##STEP 5 (MAC ONLY)
+# create macOS distributable (no admin rights required for end users)
+source .venv/bin/activate
+bash -n packaging/macos/install_launcher.sh && bash -n packaging/macos/build_zip.sh
+
+# expected output artifact
+# dist/DualPaneFileManager-macOS.zip
+
+# this build script also ensures mac app metadata/icon are correct:
+# - top-left app menu name: Dual Pane File Manager
+# - dock icon: resources/icon.png (converted to AppIcon.icns for the app bundle)
+
+##STEP 6 (MAC END USER - NO ADMIN)
+# 1) download/copy DualPaneFileManager-macOS.zip
+# 2) unzip DualPaneFileManager-macOS.zip
+# 3) cd DualPaneFileManager-macOS
+# 4) bash install_launcher.sh
+#    - installs app to ~/Applications/Dual Pane File Manager.app
+#    - adds app to Dock automatically
+#    - uses the bundled app icon from resources/icon.png
+
+##STEP 7 (MAC UNINSTALL - NO ADMIN)
+# from the extracted DualPaneFileManager-macOS folder:
+# bash uninstall_launcher.sh
+#    - removes ~/Applications/Dual Pane File Manager.app
+#    - removes pinned Dock entry for Dual Pane File Manager (if present)
