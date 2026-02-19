@@ -37,7 +37,7 @@ cat > "$DESKTOP_FILE" <<EOF
 Version=1.0
 Type=Application
 Name=Dual Pane File Manager
-Comment=Dual pane file manager
+Comment=Fast side-by-side file browsing
 Exec=$APP_BIN
 Path=$APP_DIR
 Icon=$ICON_PATH
