@@ -30,7 +30,9 @@ Use the same GitHub account on all machines and keep this file in git so context
 ## Decisions Log
 - 2026-02-20: Repository renamed to `VaultPane` on GitHub and local remote verified.
 - 2026-02-20: Adopted docs-based handoff workflow for cross-device continuity.
+- 2026-02-20: Final naming strategy decided: use `VaultPane` as product/app/bundle/package name across platforms.
+- 2026-02-20: macOS packaging flow verified with `packaging/macos/build_zip.sh` producing `dist/VaultPane-macOS.zip`.
+- 2026-02-20: Migrated legacy `notes.txt` into platform-specific guides: `docs/platforms/MACOS.md`, `docs/platforms/UBUNTU.md`, `docs/platforms/WINDOWS.md`.
 
 ## Open Questions
-- Should binary/product naming remain `DualPaneFileManager` or be migrated to `VaultPane` everywhere?
 - Do we want one unified release naming scheme across all three OS targets?

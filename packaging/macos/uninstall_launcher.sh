@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-APP_NAME="Dual Pane File Manager.app"
+APP_NAME="VaultPane.app"
 TARGET_APP="$HOME/Applications/$APP_NAME"
 
 if [[ -d "$TARGET_APP" ]]; then

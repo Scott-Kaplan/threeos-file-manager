@@ -24,7 +24,7 @@ def main():
 
             # This makes Windows treat this as a unique app with our name
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "PySide6.DualPaneFileManager.1.0"
+                "com.vaultpane.app.1.0"
             )
         except Exception:
             pass  # Ignore if it fails on older Windows versions
@@ -32,9 +32,9 @@ def main():
     app = QApplication(sys.argv)
 
     # Set application metadata (used by Windows for taskbar)
-    app.setApplicationName("Dual Pane File Manager")
-    app.setOrganizationName("PySide6")
-    app.setApplicationDisplayName("Dual Pane File Manager")
+    app.setApplicationName("VaultPane")
+    app.setOrganizationName("VaultPane")
+    app.setApplicationDisplayName("VaultPane")
 
     # Set high-resolution icon for proper taskbar display
     icon_path = get_resource_path(os.path.join("resources", "icon.ico"))
