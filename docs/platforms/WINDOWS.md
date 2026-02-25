@@ -12,14 +12,14 @@ No admin privileges are required for the steps below.
 
 2. Open PowerShell and clone the repository:
 
-```powershell
-git clone "https://github.com/Scott-Kaplan/VaultPane.git"
+```text
+git clone https://github.com/Scott-Kaplan/VaultPane.git
 cd VaultPane
 ```
 
 3. Create and activate a virtual environment, then install dependencies:
 
-```powershell
+```text
 py -3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
@@ -28,13 +28,13 @@ python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 
 If script execution is blocked, run this once in the same PowerShell session and then re-run activation:
 
-```powershell
+```text
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
 Run in dev mode:
 
-```powershell
+```text
 .\.venv\Scripts\Activate.ps1
 python dev.py
 ```
@@ -43,13 +43,13 @@ python dev.py
 
 Current expected command shape (once a Windows spec is present):
 
-```powershell
+```text
 pyinstaller VaultPane.spec --noconfirm
 ```
 
 Clean rebuild used:
 
-```powershell
+```text
 Remove-Item -Recurse -Force dist\VaultPane -ErrorAction SilentlyContinue
 pyinstaller VaultPane.spec --noconfirm
 ```
