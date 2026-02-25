@@ -19,12 +19,12 @@ VSVersionInfo(
       StringTable(
         u'040904B0',
         [StringStruct(u'CompanyName', u''),
-        StringStruct(u'FileDescription', u'Dual Pane File Manager'),
+        StringStruct(u'FileDescription', u'VaultPane'),
         StringStruct(u'FileVersion', u'1.0.0.0'),
-        StringStruct(u'InternalName', u'DualPaneFileManager'),
+        StringStruct(u'InternalName', u'VaultPane'),
         StringStruct(u'LegalCopyright', u''),
-        StringStruct(u'OriginalFilename', u'DualPaneFileManager.exe'),
-        StringStruct(u'ProductName', u'Dual Pane File Manager'),
+        StringStruct(u'OriginalFilename', u'VaultPane.exe'),
+        StringStruct(u'ProductName', u'VaultPane'),
         StringStruct(u'ProductVersion', u'1.0.0.0')])
       ]), 
     VarFileInfo([VarStruct(u'Translation', [1033, 1200])])

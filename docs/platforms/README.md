@@ -9,4 +9,3 @@ Use the platform-specific guides below as source of truth for setup, local run, 
 ## Notes
 
 - Product naming has moved to `VaultPane`.
-- Some non-macOS packaging assets still use legacy `DualPaneFileManager` names until migration is completed.

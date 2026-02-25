@@ -1,8 +1,5 @@
 import sys
 import os
-from PySide6.QtWidgets import QApplication
-from PySide6.QtGui import QIcon
-from filemanager.views import FileManagerWindow
 
 
 def get_resource_path(relative_path):
@@ -13,6 +10,36 @@ def get_resource_path(relative_path):
     except Exception:
         base_path = os.path.abspath(".")
     return os.path.join(base_path, relative_path)
+
+
+def configure_qt_runtime_environment():
+    """Ensure Qt plugin paths resolve correctly on Windows dev runs."""
+    if sys.platform != "win32":
+        return
+
+    if getattr(sys, "frozen", False):
+        return
+
+    try:
+        import PySide6
+
+        pyside_dir = os.path.dirname(PySide6.__file__)
+        plugins_dir = os.path.join(pyside_dir, "plugins")
+        platforms_dir = os.path.join(plugins_dir, "platforms")
+
+        if os.path.isdir(plugins_dir):
+            os.environ["QT_PLUGIN_PATH"] = plugins_dir
+        if os.path.isdir(platforms_dir):
+            os.environ["QT_QPA_PLATFORM_PLUGIN_PATH"] = platforms_dir
+
+        current_path = os.environ.get("PATH", "")
+        path_parts = current_path.split(os.pathsep) if current_path else []
+        if pyside_dir not in path_parts:
+            os.environ["PATH"] = (
+                pyside_dir + os.pathsep + current_path if current_path else pyside_dir
+            )
+    except Exception:
+        pass
 
 
 def main():
@@ -28,6 +55,12 @@ def main():
             )
         except Exception:
             pass  # Ignore if it fails on older Windows versions
+
+    configure_qt_runtime_environment()
+
+    from PySide6.QtGui import QIcon
+    from PySide6.QtWidgets import QApplication
+    from filemanager.views import FileManagerWindow
 
     app = QApplication(sys.argv)
 

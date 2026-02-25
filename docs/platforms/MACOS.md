@@ -2,7 +2,7 @@
 
 ## First-time setup (developer)
 
-```bash
+```text
 python3 --version
 python3 -m venv .venv
 source .venv/bin/activate
@@ -12,14 +12,14 @@ python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 
 Run in dev mode:
 
-```bash
+```text
 source .venv/bin/activate
 python dev.py
 ```
 
 ## Build distributable zip
 
-```bash
+```text
 bash -n packaging/macos/install_launcher.sh
 bash -n packaging/macos/uninstall_launcher.sh
 bash -n packaging/macos/build_zip.sh
@@ -45,6 +45,6 @@ This installs to:
 
 From extracted `VaultPane-macOS` folder:
 
-```bash
+```text
 bash uninstall_launcher.sh
 ```

@@ -1,6 +1,6 @@
 # VaultPane Next Steps
 
-Last updated: 2026-02-20
+Last updated: 2026-02-25
 
 Use `docs/PROJECT_CONTEXT.md` and `docs/NEXT_STEPS.md` as source of truth, summarize current state, then continue from the top open task.
 
@@ -13,7 +13,7 @@ Platform instructions now live in:
 ## Active Queue
 - [x] Decide final product/binary naming strategy (`DualPaneFileManager` vs `VaultPane`)
 - [x] Verify macOS packaging flow end-to-end
-- [ ] Complete residual naming migration in non-macOS packaging metadata
+- [x] Complete residual naming migration in non-macOS packaging metadata
 - [ ] Verify Windows packaging flow end-to-end using current spec/workflow
 - [ ] Verify Ubuntu packaging flow end-to-end
 - [ ] Document one canonical release checklist for all platforms
@@ -28,3 +28,5 @@ Platform instructions now live in:
 - Keep notes short and concrete.
 - Record only decisions and actionable follow-ups.
 - If a step is blocked, add blocker + required input.
+- 2026-02-25: `docs/platforms/WINDOWS.md` first-time setup now starts from fresh Windows 11 (prereqs + clone + venv + dependency install + dev run).
+- 2026-02-25: Completed non-macOS packaging naming migration: updated `version_info.txt`, Ubuntu build/install scripts, and Ubuntu/Windows platform docs to `VaultPane` naming.

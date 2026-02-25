@@ -1,6 +1,6 @@
 # VaultPane Project Context
 
-Last updated: 2026-02-20
+Last updated: 2026-02-25
 
 ## Project Summary
 VaultPane is a cross-platform dual-pane file manager targeting:
@@ -33,6 +33,8 @@ Use the same GitHub account on all machines and keep this file in git so context
 - 2026-02-20: Final naming strategy decided: use `VaultPane` as product/app/bundle/package name across platforms.
 - 2026-02-20: macOS packaging flow verified with `packaging/macos/build_zip.sh` producing `dist/VaultPane-macOS.zip`.
 - 2026-02-20: Migrated legacy `notes.txt` into platform-specific guides: `docs/platforms/MACOS.md`, `docs/platforms/UBUNTU.md`, `docs/platforms/WINDOWS.md`.
+- 2026-02-25: Reworked Windows first-time developer setup to start from a fresh machine (prereqs + clone + venv + run) and aligned Windows guide naming examples to `VaultPane`.
+- 2026-02-25: Completed residual non-macOS naming migration in packaging metadata (`version_info.txt`, `packaging/ubuntu/*`, and related platform docs).
 
 ## Open Questions
 - Do we want one unified release naming scheme across all three OS targets?
