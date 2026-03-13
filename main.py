@@ -1,6 +1,12 @@
 import sys
 import os
 
+from filemanager.app_info import (
+    APP_DISPLAY_NAME,
+    APP_NAME,
+    APP_USER_MODEL_ID,
+)
+
 
 def get_resource_path(relative_path):
     """Get absolute path to resource, works for dev and for PyInstaller"""
@@ -51,7 +57,7 @@ def main():
 
             # This makes Windows treat this as a unique app with our name
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
-                "com.vaultpane.app.1.0"
+                APP_USER_MODEL_ID
             )
         except Exception:
             pass  # Ignore if it fails on older Windows versions
@@ -65,9 +71,9 @@ def main():
     app = QApplication(sys.argv)
 
     # Set application metadata (used by Windows for taskbar)
-    app.setApplicationName("VaultPane")
-    app.setOrganizationName("VaultPane")
-    app.setApplicationDisplayName("VaultPane")
+    app.setApplicationName(APP_NAME)
+    app.setOrganizationName(APP_NAME)
+    app.setApplicationDisplayName(APP_DISPLAY_NAME)
 
     # Set high-resolution icon for proper taskbar display
     icon_path = get_resource_path(os.path.join("resources", "icon.ico"))

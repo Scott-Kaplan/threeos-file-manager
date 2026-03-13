@@ -48,25 +48,36 @@ Run in dev mode:
 python dev.py
 ```
 
-## Build executable (current known commands)
+## Build executable
 
-Current expected command shape (once a Windows spec is present):
+Verified on Windows 11 with the committed repo-root spec:
 
 ```text
-pyinstaller VaultPane.spec --noconfirm
+\.venv\Scripts\pyinstaller.exe VaultPane.spec --noconfirm --clean
 ```
 
 Clean rebuild used:
 
 ```text
 Remove-Item -Recurse -Force dist\VaultPane -ErrorAction SilentlyContinue
-pyinstaller VaultPane.spec --noconfirm
+\.venv\Scripts\pyinstaller.exe VaultPane.spec --noconfirm --clean
 ```
+
+Create the release zip used by the in-app updater:
+
+```text
+powershell -ExecutionPolicy Bypass -File packaging\windows\build_zip.ps1
+```
+
+Expected zip output:
+
+- `dist\VaultPane-windows.zip`
 
 ## Notes
 
-- No Windows `*.spec` file is currently committed in repo root.
-- Windows packaging flow still needs a dedicated verification pass once the spec/workflow is finalized.
+- `VaultPane.spec` is committed in the repo root.
+- Verified build output: `dist\VaultPane\VaultPane.exe`
+- The in-app updater expects a Windows zip asset in GitHub Releases.
 
 ## Troubleshooting
 
