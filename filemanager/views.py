@@ -631,6 +631,9 @@ class FileManagerWindow(QMainWindow):
         self.left_proxy = MixedSortProxyModel()
         self.left_proxy.setSourceModel(self.left_model)
         self.left_proxy.sort(0, Qt.AscendingOrder)
+        self.left_model.fileRenamed.connect(
+            lambda *_: QTimer.singleShot(0, self.left_proxy.invalidate)
+        )
 
         self.left_view = ResizableListView()
         self.left_view.setModel(self.left_proxy)
@@ -881,6 +884,9 @@ class FileManagerWindow(QMainWindow):
         self.right_proxy = MixedSortProxyModel()
         self.right_proxy.setSourceModel(self.right_model)
         self.right_proxy.sort(0, Qt.AscendingOrder)
+        self.right_model.fileRenamed.connect(
+            lambda *_: QTimer.singleShot(0, self.right_proxy.invalidate)
+        )
 
         self.right_view = ResizableListView()
         self.right_view.setModel(self.right_proxy)

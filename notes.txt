@@ -22,7 +22,7 @@ python dev.py
 
 ##STEP 2
 #to run on ubuntu
-source .venv/bin.activate or source .venv/bin/activate
+source .venv/bin/activate or source .venv/bin/activate
 python dev.py
 
 ##STEP 3
