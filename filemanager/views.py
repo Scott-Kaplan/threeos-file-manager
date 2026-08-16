@@ -1,6 +1,7 @@
 import os
 import sys
 import json
+import webbrowser
 from pathlib import Path
 from PySide6.QtCore import (
     Qt,
@@ -15,6 +16,7 @@ from PySide6.QtCore import (
     QDir,
 )
 from PySide6.QtGui import (
+    QAction,
     QColor,
     QPainter,
     QPaintEvent,
@@ -40,11 +42,15 @@ from PySide6.QtWidgets import (
     QStyledItemDelegate,
     QApplication,
     QMenu,
+    QMessageBox,
+    QProgressDialog,
     QFileIconProvider,
 )
 
+from .app_info import APP_DISPLAY_NAME, APP_VERSION
 from .utils import open_file
 from .actions import FileActions
+from .updater import UpdateManager, is_frozen_build, is_newer_version
 
 # Visual parameters
 THUMB_WIDTH = 12
@@ -591,7 +597,7 @@ class ViewportThumb(QWidget):
 class FileManagerWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("Dual Pane File Manager")
+        self.setWindowTitle(APP_DISPLAY_NAME)
 
         # Set custom window icon from resources
         icon_path = self._get_resource_path(os.path.join("resources", "icon.ico"))
@@ -1217,6 +1223,7 @@ class FileManagerWindow(QMainWindow):
         container.setLayout(main_layout)
         self.setCentralWidget(container)
         self._apply_platform_window_constraints()
+        self._setup_update_ui()
 
         # create viewport-mounted thumbs for both panes
         self.left_thumb = ViewportThumb(self.left_view.viewport(), self.left_view)
@@ -1297,6 +1304,187 @@ class FileManagerWindow(QMainWindow):
 
         # setup hot reload for QSS
         self.setup_hot_reload()
+        QTimer.singleShot(2500, self._auto_check_for_updates)
+
+    def _setup_update_ui(self):
+        self.update_manager = UpdateManager(self)
+        self.update_progress_dialog = None
+
+        help_menu = self.menuBar().addMenu("&Help")
+
+        self.check_updates_action = QAction("Check for Updates...", self)
+        self.check_updates_action.triggered.connect(
+            lambda: self.update_manager.check_for_updates(manual=True)
+        )
+        help_menu.addAction(self.check_updates_action)
+
+        self.install_update_action = QAction("Install Available Update", self)
+        self.install_update_action.setEnabled(False)
+        self.install_update_action.triggered.connect(self.on_install_update_requested)
+        help_menu.addAction(self.install_update_action)
+
+        self.update_status_button = QPushButton()
+        self.update_status_button.hide()
+        self.update_status_button.setCursor(Qt.PointingHandCursor)
+        self.update_status_button.setStyleSheet(
+            "QPushButton {"
+            " background-color: #1f7a47; color: white; border: none;"
+            " border-radius: 4px; padding: 4px 10px; font-weight: bold; }"
+            "QPushButton:hover { background-color: #166238; }"
+        )
+        self.update_status_button.clicked.connect(self.on_install_update_requested)
+        self.statusBar().addPermanentWidget(self.update_status_button)
+
+        self.update_manager.check_started.connect(self._on_update_check_started)
+        self.update_manager.check_completed.connect(self._on_update_check_completed)
+        self.update_manager.check_failed.connect(self._on_update_check_failed)
+        self.update_manager.download_started.connect(self._on_update_download_started)
+        self.update_manager.download_progress.connect(self._on_update_download_progress)
+        self.update_manager.install_ready.connect(self._on_update_install_ready)
+        self.update_manager.install_failed.connect(self._on_update_install_failed)
+
+    def _auto_check_for_updates(self):
+        self.update_manager.check_for_updates(manual=False)
+
+    def _on_update_check_started(self, manual):
+        if manual:
+            self.statusBar().showMessage("Checking for updates...", 3000)
+
+    def _on_update_check_completed(self, release, manual):
+        if is_newer_version(release.version, APP_VERSION):
+            self._set_update_available_ui(release.version)
+            if manual:
+                self._prompt_for_update(release)
+            return
+
+        self._clear_update_available_ui()
+        if manual:
+            QMessageBox.information(
+                self,
+                APP_DISPLAY_NAME,
+                f"{APP_DISPLAY_NAME} is already up to date at version {APP_VERSION}.",
+            )
+
+    def _on_update_check_failed(self, message, manual):
+        if manual:
+            QMessageBox.warning(
+                self,
+                "Update Check Failed",
+                f"Could not check for updates.\n\n{message}",
+            )
+        else:
+            self.statusBar().showMessage("Automatic update check failed.", 3000)
+
+    def _set_update_available_ui(self, version):
+        self.install_update_action.setEnabled(True)
+        self.update_status_button.setText(f"Update available: {version}")
+        self.update_status_button.show()
+        self.statusBar().showMessage(f"{APP_DISPLAY_NAME} {version} is available.", 5000)
+
+    def _clear_update_available_ui(self):
+        self.install_update_action.setEnabled(False)
+        self.update_status_button.hide()
+
+    def _prompt_for_update(self, release):
+        if is_frozen_build() and release.asset is not None:
+            choice = QMessageBox.question(
+                self,
+                "Update Available",
+                self._build_update_prompt_text(release, auto_install=True),
+                QMessageBox.Yes | QMessageBox.No,
+                QMessageBox.Yes,
+            )
+            if choice == QMessageBox.Yes:
+                self.on_install_update_requested()
+            return
+
+        choice = QMessageBox.question(
+            self,
+            "Update Available",
+            self._build_update_prompt_text(release, auto_install=False),
+            QMessageBox.Open | QMessageBox.Cancel,
+            QMessageBox.Open,
+        )
+        if choice == QMessageBox.Open:
+            webbrowser.open(release.html_url)
+
+    def _build_update_prompt_text(self, release, auto_install):
+        release_notes = (release.body or "").strip()
+        if release_notes:
+            release_notes = release_notes[:1200]
+            message = (
+                f"Version {release.version} is available.\n\n"
+                f"Release notes:\n{release_notes}"
+            )
+        else:
+            message = f"Version {release.version} is available."
+
+        if auto_install:
+            return message + "\n\nInstall the update now?"
+        return message + "\n\nOpen the releases page?"
+
+    def on_install_update_requested(self):
+        release = self.update_manager.latest_release
+        if release is None:
+            self.statusBar().showMessage("No update is currently available.", 3000)
+            return
+
+        if not is_frozen_build() or release.asset is None:
+            webbrowser.open(release.html_url)
+            QMessageBox.information(
+                self,
+                APP_DISPLAY_NAME,
+                "Automatic install is only available from packaged builds with a matching release asset."
+                "\n\nThe releases page has been opened instead.",
+            )
+            return
+
+        self.update_manager.download_and_install_update()
+
+    def _on_update_download_started(self, release):
+        self.update_progress_dialog = QProgressDialog(
+            f"Downloading {APP_DISPLAY_NAME} {release.version}...",
+            "",
+            0,
+            0,
+            self,
+        )
+        self.update_progress_dialog.setWindowTitle("Installing Update")
+        self.update_progress_dialog.setCancelButton(None)
+        self.update_progress_dialog.setMinimumDuration(0)
+        self.update_progress_dialog.setWindowModality(Qt.WindowModal)
+        self.update_progress_dialog.show()
+
+    def _on_update_download_progress(self, bytes_read, total_size):
+        if self.update_progress_dialog is None:
+            return
+        if total_size > 0:
+            self.update_progress_dialog.setMaximum(total_size)
+            self.update_progress_dialog.setValue(bytes_read)
+        else:
+            self.update_progress_dialog.setMaximum(0)
+
+    def _close_update_progress_dialog(self):
+        if self.update_progress_dialog is not None:
+            self.update_progress_dialog.close()
+            self.update_progress_dialog = None
+
+    def _on_update_install_ready(self, release):
+        self._close_update_progress_dialog()
+        QMessageBox.information(
+            self,
+            "Installing Update",
+            f"{APP_DISPLAY_NAME} {release.version} has been downloaded. The app will now restart to apply the update.",
+        )
+        QApplication.instance().quit()
+
+    def _on_update_install_failed(self, message):
+        self._close_update_progress_dialog()
+        QMessageBox.warning(
+            self,
+            "Update Failed",
+            f"The update could not be installed.\n\n{message}",
+        )
 
     def _apply_platform_window_constraints(self):
         if sys.platform != "darwin":

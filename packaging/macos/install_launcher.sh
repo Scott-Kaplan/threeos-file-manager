@@ -2,14 +2,14 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-APP_NAME="Dual Pane File Manager.app"
+APP_NAME="VaultPane.app"
 SRC_APP="$SCRIPT_DIR/$APP_NAME"
 TARGET_DIR="$HOME/Applications"
 TARGET_APP="$TARGET_DIR/$APP_NAME"
 
 if [[ ! -d "$SRC_APP" ]]; then
     echo "Error: app bundle not found at: $SRC_APP"
-    echo "Run this script from inside the extracted DualPaneFileManager-macOS folder."
+    echo "Run this script from inside the extracted VaultPane-macOS folder."
     exit 1
 fi
 
@@ -68,4 +68,4 @@ killall Dock >/dev/null 2>&1 || true
 open "$TARGET_APP"
 
 echo "Installed: $TARGET_APP"
-echo "Pinned to Dock: Dual Pane File Manager"
+echo "Pinned to Dock: VaultPane"

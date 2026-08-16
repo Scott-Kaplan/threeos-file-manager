@@ -10,10 +10,11 @@ if [[ ! -x ".venv/bin/python" ]]; then
 fi
 
 source .venv/bin/activate
+PYTHON_BIN=".venv/bin/python"
 
 if ! command -v pyinstaller >/dev/null 2>&1; then
     echo "Installing PyInstaller in .venv..."
-    pip install pyinstaller
+    "$PYTHON_BIN" -m pip install pyinstaller
 fi
 
 if ! command -v sips >/dev/null 2>&1 || ! command -v iconutil >/dev/null 2>&1; then
@@ -31,7 +32,7 @@ BUILD_MAC_DIR="build/macos"
 ICONSET_DIR="$BUILD_MAC_DIR/AppIcon.iconset"
 ICON_ICNS="$BUILD_MAC_DIR/AppIcon.icns"
 
-rm -rf build dist "Dual Pane File Manager.spec"
+rm -rf build dist "VaultPane.spec"
 mkdir -p "$ICONSET_DIR"
 
 sips -z 16 16     "$ICON_PNG" --out "$ICONSET_DIR/icon_16x16.png" >/dev/null
@@ -46,27 +47,27 @@ sips -z 512 512   "$ICON_PNG" --out "$ICONSET_DIR/icon_512x512.png" >/dev/null
 sips -z 1024 1024 "$ICON_PNG" --out "$ICONSET_DIR/icon_512x512@2x.png" >/dev/null
 iconutil -c icns "$ICONSET_DIR" -o "$ICON_ICNS"
 
-pyinstaller --noconfirm --clean --windowed \
-    --name "Dual Pane File Manager" \
+"$PYTHON_BIN" -m PyInstaller --noconfirm --clean --windowed \
+    --name "VaultPane" \
     --icon "$ICON_ICNS" \
-    --osx-bundle-identifier "com.pyside6.dualpanefilemanager" \
+    --osx-bundle-identifier "com.vaultpane.app" \
     --add-data "resources:resources" \
     main.py
 
-APP_BUNDLE="dist/Dual Pane File Manager.app"
+APP_BUNDLE="dist/VaultPane.app"
 if [[ ! -d "$APP_BUNDLE" ]]; then
     echo "Error: build did not produce app bundle at $APP_BUNDLE"
     exit 1
 fi
 
 PLIST="$APP_BUNDLE/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleName Dual Pane File Manager" "$PLIST" || true
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Dual Pane File Manager" "$PLIST" || true
-/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.pyside6.dualpanefilemanager" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleName VaultPane" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName VaultPane" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.vaultpane.app" "$PLIST" || true
 
 codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null
 
-PKG_DIR="dist/DualPaneFileManager-macOS"
+PKG_DIR="dist/VaultPane-macOS"
 rm -rf "$PKG_DIR"
 mkdir -p "$PKG_DIR"
 cp -R "$APP_BUNDLE" "$PKG_DIR/"
@@ -75,11 +76,11 @@ cp -f "packaging/macos/uninstall_launcher.sh" "$PKG_DIR/uninstall_launcher.sh"
 chmod +x "$PKG_DIR/install_launcher.sh"
 chmod +x "$PKG_DIR/uninstall_launcher.sh"
 
-ZIP_PATH="dist/DualPaneFileManager-macOS.zip"
+ZIP_PATH="dist/VaultPane-macOS.zip"
 rm -f "$ZIP_PATH"
 (
     cd dist
-    ditto -c -k --sequesterRsrc --keepParent "DualPaneFileManager-macOS" "DualPaneFileManager-macOS.zip"
+    ditto -c -k --sequesterRsrc --keepParent "VaultPane-macOS" "VaultPane-macOS.zip"
 )
 
 echo "Created: $ZIP_PATH"
