@@ -65,7 +65,7 @@ THERE should only ever be one.
 
 git commit -a --allow-empty-message -m ""
 
-#To build "Dual Pane File Manager.exe" on Windows
+#To build "ThreeOSFileManager.exe" on Windows
 pyinstaller DualPaneFileManager.spec --noconfirm
 
 #clean rebuild (removes old files first) on Windows
