@@ -53,14 +53,14 @@ python dev.py
 Verified on Windows 11 with the committed repo-root spec:
 
 ```text
-\.venv\Scripts\pyinstaller.exe VaultPane.spec --noconfirm --clean
+\.venv\Scripts\pyinstaller.exe threeosfm.spec --noconfirm --clean
 ```
 
 Clean rebuild used:
 
 ```text
 Remove-Item -Recurse -Force dist\VaultPane -ErrorAction SilentlyContinue
-\.venv\Scripts\pyinstaller.exe VaultPane.spec --noconfirm --clean
+\.venv\Scripts\pyinstaller.exe threeosfm.spec --noconfirm --clean
 ```
 
 Create the release zip used by the in-app updater:
@@ -75,7 +75,7 @@ Expected zip output:
 
 ## Notes
 
-- `VaultPane.spec` is committed in the repo root.
+- `threeosfm.spec` is committed in the repo root.
 - Verified build output: `dist\VaultPane\VaultPane.exe`
 - The in-app updater expects a Windows zip asset in GitHub Releases.
 

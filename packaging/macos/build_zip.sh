@@ -32,7 +32,7 @@ BUILD_MAC_DIR="build/macos"
 ICONSET_DIR="$BUILD_MAC_DIR/AppIcon.iconset"
 ICON_ICNS="$BUILD_MAC_DIR/AppIcon.icns"
 
-rm -rf build dist "VaultPane.spec"
+rm -rf build dist "threeosfm.spec"
 mkdir -p "$ICONSET_DIR"
 
 sips -z 16 16     "$ICON_PNG" --out "$ICONSET_DIR/icon_16x16.png" >/dev/null
