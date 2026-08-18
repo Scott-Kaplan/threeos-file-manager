@@ -27,15 +27,15 @@ bash packaging/ubuntu/build_zip.sh
 
 Current expected output:
 
-- `dist/VaultPane-ubuntu-mate-24.04.zip`
+- `dist/ThreeOSFileManager-ubuntu-mate-24.04.zip`
 
 ## End-user install (no admin)
 
-1. Download `VaultPane-ubuntu-mate-24.04.zip`.
+1. Download `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
 2. Unzip the archive.
-3. `cd VaultPane`
+3. `cd ThreeOSFileManager`
 4. Run `bash install_launcher.sh`
 
 ## Notes
 
-- Launcher install script creates `vaultpane.desktop` with display name `VaultPane`.
+- Launcher install script creates `ThreeOSFileManager.desktop` with display name `ThreeOS File Manager`.

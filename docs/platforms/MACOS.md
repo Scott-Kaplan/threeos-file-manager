@@ -28,22 +28,22 @@ bash packaging/macos/build_zip.sh
 
 Expected output:
 
-- `dist/VaultPane-macOS.zip`
+- `dist/ThreeOSFileManager-macOS.zip`
 
 ## End-user install (no admin)
 
-1. Download `VaultPane-macOS.zip`.
+1. Download `ThreeOSFileManager-macOS.zip`.
 2. Unzip the archive.
-3. `cd VaultPane-macOS`
+3. `cd ThreeOSFileManager-macOS`
 4. Run `bash install_launcher.sh`
 
 This installs to:
 
-- `~/Applications/VaultPane.app`
+- `~/Applications/ThreeOSFileManager.app`
 
 ## End-user uninstall (no admin)
 
-From extracted `VaultPane-macOS` folder:
+From extracted `ThreeOSFileManager-macOS` folder:
 
 ```text
 bash uninstall_launcher.sh
