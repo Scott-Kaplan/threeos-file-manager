@@ -13,8 +13,8 @@ No admin privileges are required for the steps below.
 2. Open PowerShell and clone the repository:
 
 ```text
-git clone https://github.com/Scott-Kaplan/VaultPane.git
-cd VaultPane
+git clone https://github.com/Scott-Kaplan/threeos-file-manager.git
+cd ThreeOSFileManager
 ```
 
 3. Create and activate a virtual environment, then install dependencies:
@@ -59,7 +59,7 @@ Verified on Windows 11 with the committed repo-root spec:
 Clean rebuild used:
 
 ```text
-Remove-Item -Recurse -Force dist\VaultPane -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force dist\ThreeOSFileManager -ErrorAction SilentlyContinue
 \.venv\Scripts\pyinstaller.exe threeosfm.spec --noconfirm --clean
 ```
 
@@ -71,12 +71,12 @@ powershell -ExecutionPolicy Bypass -File packaging\windows\build_zip.ps1
 
 Expected zip output:
 
-- `dist\VaultPane-windows.zip`
+- `dist\ThreeOSFileManager-windows.zip`
 
 ## Notes
 
 - `threeosfm.spec` is committed in the repo root.
-- Verified build output: `dist\VaultPane\VaultPane.exe`
+- Verified build output: `dist\ThreeOSFileManager\ThreeOSFileManager.exe`
 - The in-app updater expects a Windows zip asset in GitHub Releases.
 
 ## Troubleshooting
