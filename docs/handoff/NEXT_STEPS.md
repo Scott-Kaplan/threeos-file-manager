@@ -1,4 +1,4 @@
-# VaultPane Next Steps
+# ThreeOS File Manager Next Steps
 
 Last updated: 2026-02-25
 
@@ -14,7 +14,7 @@ Platform instructions now live in:
 - `docs/platforms/WINDOWS.md`
 
 ## Active Queue
-- [x] Decide final product/binary naming strategy (`DualPaneFileManager` vs `VaultPane`)
+- [x] Decide final product/binary naming strategy (`DualPaneFileManager` vs `ThreeOSFileManager`)
 - [x] Verify macOS packaging flow end-to-end
 - [x] Complete residual naming migration in non-macOS packaging metadata
 - [ ] Verify Windows packaging flow end-to-end using current spec/workflow
@@ -32,4 +32,4 @@ Platform instructions now live in:
 - Record only decisions and actionable follow-ups.
 - If a step is blocked, add blocker + required input.
 - 2026-02-25: `docs/platforms/WINDOWS.md` first-time setup now starts from fresh Windows 11 (prereqs + clone + venv + dependency install + dev run).
-- 2026-02-25: Completed non-macOS packaging naming migration: updated `version_info.txt`, Ubuntu build/install scripts, and Ubuntu/Windows platform docs to `VaultPane` naming.
+- 2026-02-25: Completed non-macOS packaging naming migration: updated `version_info.txt`, Ubuntu build/install scripts, and Ubuntu/Windows platform docs to `ThreeOS File Manager` naming.

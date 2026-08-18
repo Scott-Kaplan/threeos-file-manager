@@ -32,11 +32,11 @@ Use the same GitHub account on all machines and keep this file in git so context
 
 ## Decisions Log
 - 2026-02-20: Adopted docs-based handoff workflow for cross-device continuity.
-- 2026-02-20: Final naming strategy decided: use `VaultPane` as product/app/bundle/package name across platforms.
-- 2026-02-20: macOS packaging flow verified with `packaging/macos/build_zip.sh` producing `dist/VaultPane-macOS.zip`.
+- 2026-02-20: Final naming strategy decided: use `threeosfm` as product/app/bundle/package name across platforms.
+- 2026-02-20: macOS packaging flow verified with `packaging/macos/build_zip.sh` producing `dist/ThreeOSFileManager-macOS.zip`.
 - 2026-02-20: Migrated legacy `notes.txt` into platform-specific guides: `docs/platforms/MACOS.md`, `docs/platforms/UBUNTU.md`, `docs/platforms/WINDOWS.md`.
 - 2026-03-13: Added and committed the Windows PyInstaller spec workflow (`threeosfm.spec`) and allowed that file through `.gitignore`.
-- 2026-03-13: Windows packaging flow verified on Windows 11 with `./.venv/Scripts/pyinstaller.exe threeosfm.spec --noconfirm --clean`, producing `dist/VaultPane/VaultPane.exe`.
+- 2026-03-13: Windows packaging flow verified on Windows 11 with `./.venv/Scripts/pyinstaller.exe threeosfm.spec --noconfirm --clean`, producing `dist/ThreeOSFileManager/ThreeOSFileManager.exe`.
 - 2026-03-13: Added an app-integrated updater foundation that checks GitHub Releases, notifies the user in-app, downloads matching platform zip assets, and hands off installation to platform-specific helper scripts after app exit.
 
 ## Open Questions
