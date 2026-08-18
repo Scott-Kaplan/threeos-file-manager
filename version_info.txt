@@ -19,12 +19,12 @@ VSVersionInfo(
       StringTable(
         u'040904B0',
         [StringStruct(u'CompanyName', u''),
-        StringStruct(u'FileDescription', u'VaultPane'),
+        StringStruct(u'FileDescription', u'A cross-platform dual-pane file manager for Linux, macOS, and Windows.'),
         StringStruct(u'FileVersion', u'1.0.0.0'),
-        StringStruct(u'InternalName', u'VaultPane'),
+        StringStruct(u'InternalName', u'threeosfm'),
         StringStruct(u'LegalCopyright', u''),
-        StringStruct(u'OriginalFilename', u'VaultPane.exe'),
-        StringStruct(u'ProductName', u'VaultPane'),
+        StringStruct(u'OriginalFilename', u'ThreeOSFileManager.exe'),
+        StringStruct(u'ProductName', u'ThreeOS File Manager'),
         StringStruct(u'ProductVersion', u'1.0.0.0')])
       ]), 
     VarFileInfo([VarStruct(u'Translation', [1033, 1200])])
