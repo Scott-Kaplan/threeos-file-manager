@@ -1,9 +1,9 @@
-# VaultPane Project Context
+# ThreeOS File Manager Project Context
 
 Last updated: 2026-03-13
 
 ## Project Summary
-VaultPane is a cross-platform dual-pane file manager targeting:
+ThreeOS File Manager is a cross-platform dual-pane file manager targeting:
 - macOS
 - Ubuntu/Linux
 - Windows
@@ -21,7 +21,7 @@ Primary goals:
 
 ## Current Known Focus
 - Maintain cross-platform packaging stability
-- Keep naming/branding consistent as `VaultPane` where intended
+- Keep naming/branding consistent as `ThreeOS File Manager` where intended
 - Preserve clean handoff between sessions and machines
 - Verify the remaining non-macOS packaging flows and document one canonical release checklist
 - When running from Ubuntu/Linux, prioritize the Ubuntu packaging verification task first
@@ -31,7 +31,6 @@ Primary goals:
 Use the same GitHub account on all machines and keep this file in git so context is portable.
 
 ## Decisions Log
-- 2026-02-20: Repository renamed to `VaultPane` on GitHub and local remote verified.
 - 2026-02-20: Adopted docs-based handoff workflow for cross-device continuity.
 - 2026-02-20: Final naming strategy decided: use `VaultPane` as product/app/bundle/package name across platforms.
 - 2026-02-20: macOS packaging flow verified with `packaging/macos/build_zip.sh` producing `dist/VaultPane-macOS.zip`.
