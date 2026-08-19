@@ -3,13 +3,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 APP_DIR="$SCRIPT_DIR"
-APP_BIN="$APP_DIR/VaultPane"
+APP_BIN="$APP_DIR/ThreeOSFileManager"
 PNG_ICON="$APP_DIR/icon.png"
 ICO_ICON="$APP_DIR/icon.ico"
 
 if [[ ! -x "$APP_BIN" ]]; then
     echo "Error: executable not found at: $APP_BIN"
-    echo "Run this script from inside the extracted VaultPane folder."
+    echo "Run this script from inside the extracted ThreeOSFileManager folder."
     exit 1
 fi
 
@@ -31,12 +31,12 @@ fi
 mkdir -p "$HOME/.local/share/applications"
 mkdir -p "$HOME/.local/share/icons/hicolor/256x256/apps"
 
-DESKTOP_FILE="$HOME/.local/share/applications/vaultpane.desktop"
+DESKTOP_FILE="$HOME/.local/share/applications/ThreeOSFileManager.desktop"
 cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=VaultPane
+Name=ThreeOSFileManager
 Comment=Fast side-by-side file browsing
 Exec=$APP_BIN
 Path=$APP_DIR
@@ -58,7 +58,7 @@ pin_to_mate_panel() {
         return 1
     fi
 
-    local object_id="vaultpane"
+    local object_id="threeosfm"
     local object_path="/org/mate/panel/objects/${object_id}/"
     local existing
     existing="$(gsettings get org.mate.panel object-id-list 2>/dev/null || true)"
@@ -103,11 +103,11 @@ PY
 }
 
 if pin_to_mate_panel; then
-    echo "VaultPane launcher installed and pinned to MATE top panel."
+    echo "ThreeOS File Manager launcher installed and pinned to MATE top panel."
 else
-    echo "VaultPane launcher installed to Applications menu."
+    echo "ThreeOS File Manager launcher installed to Applications menu."
     echo "Auto-pin to MATE top panel could not be completed in this session."
     echo "You can right-click the app in menu and choose: Add this launcher to panel"
 fi
 
-echo "Done. You can launch via: VaultPane"
+echo "Done. You can launch via: ThreeOSFileManager"

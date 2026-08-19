@@ -23,13 +23,13 @@ if (Test-Path -LiteralPath $updateRoot) {
 
 Expand-Archive -LiteralPath $ZipPath -DestinationPath $updateRoot -Force
 
-$candidateRoot = Join-Path $updateRoot "VaultPane"
+$candidateRoot = Join-Path $updateRoot "ThreeOSFileManager"
 if (-not (Test-Path -LiteralPath $candidateRoot)) {
     $directories = Get-ChildItem -LiteralPath $updateRoot -Directory
     if ($directories.Count -eq 1) {
         $candidateRoot = $directories[0].FullName
     } else {
-        throw "Could not locate extracted VaultPane application folder."
+        throw "Could not locate extracted ThreeOSFileManager application folder."
     }
 }
 

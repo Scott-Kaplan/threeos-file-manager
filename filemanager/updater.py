@@ -172,7 +172,7 @@ class UpdateDownloadWorker(QObject):
             return
 
         try:
-            temp_dir = Path(tempfile.mkdtemp(prefix="vaultpane-update-"))
+            temp_dir = Path(tempfile.mkdtemp(prefix="threeosfm-update-"))
             destination = temp_dir / self.release.asset.name
 
             request = urllib.request.Request(
@@ -273,7 +273,7 @@ class UpdateManager(QObject):
         if not helper_source.exists():
             raise RuntimeError(f"Updater helper script not found: {helper_source}")
 
-        helper_dir = Path(tempfile.mkdtemp(prefix="vaultpane-updater-"))
+        helper_dir = Path(tempfile.mkdtemp(prefix="threeosfm-updater-"))
         helper_target = helper_dir / helper_source.name
         shutil.copy2(helper_source, helper_target)
 

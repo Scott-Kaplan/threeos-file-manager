@@ -4,8 +4,8 @@ $root = Split-Path -Parent $PSScriptRoot | Split-Path -Parent
 Set-Location $root
 
 $distDir = Join-Path $root "dist"
-$appDir = Join-Path $distDir "VaultPane"
-$zipPath = Join-Path $distDir "VaultPane-windows.zip"
+$appDir = Join-Path $distDir "ThreeOSFileManager"
+$zipPath = Join-Path $distDir "ThreeOSFileManager-windows.zip"
 
 if (-not (Test-Path -LiteralPath $appDir)) {
     throw "Expected packaged app at $appDir. Build the Windows package first."

@@ -48,26 +48,26 @@ sips -z 1024 1024 "$ICON_PNG" --out "$ICONSET_DIR/icon_512x512@2x.png" >/dev/nul
 iconutil -c icns "$ICONSET_DIR" -o "$ICON_ICNS"
 
 "$PYTHON_BIN" -m PyInstaller --noconfirm --clean --windowed \
-    --name "VaultPane" \
+    --name "threeosfm" \
     --icon "$ICON_ICNS" \
-    --osx-bundle-identifier "com.vaultpane.app" \
+    --osx-bundle-identifier "com.threeosfm.app" \
     --add-data "resources:resources" \
     main.py
 
-APP_BUNDLE="dist/VaultPane.app"
+APP_BUNDLE="dist/ThreeOSFileManager.app"
 if [[ ! -d "$APP_BUNDLE" ]]; then
     echo "Error: build did not produce app bundle at $APP_BUNDLE"
     exit 1
 fi
 
 PLIST="$APP_BUNDLE/Contents/Info.plist"
-/usr/libexec/PlistBuddy -c "Set :CFBundleName VaultPane" "$PLIST" || true
-/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName VaultPane" "$PLIST" || true
-/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.vaultpane.app" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleName threeosfm" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName ThreeOS File Manager" "$PLIST" || true
+/usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.threeosfm.app" "$PLIST" || true
 
 codesign --force --deep --sign - "$APP_BUNDLE" >/dev/null
 
-PKG_DIR="dist/VaultPane-macOS"
+PKG_DIR="dist/ThreeOSFileManager-macOS"
 rm -rf "$PKG_DIR"
 mkdir -p "$PKG_DIR"
 cp -R "$APP_BUNDLE" "$PKG_DIR/"
@@ -76,11 +76,11 @@ cp -f "packaging/macos/uninstall_launcher.sh" "$PKG_DIR/uninstall_launcher.sh"
 chmod +x "$PKG_DIR/install_launcher.sh"
 chmod +x "$PKG_DIR/uninstall_launcher.sh"
 
-ZIP_PATH="dist/VaultPane-macOS.zip"
+ZIP_PATH="dist/ThreeOSFileManager-macOS.zip"
 rm -f "$ZIP_PATH"
 (
     cd dist
-    ditto -c -k --sequesterRsrc --keepParent "VaultPane-macOS" "VaultPane-macOS.zip"
+    ditto -c -k --sequesterRsrc --keepParent "ThreeOSFileManager-macOS" "ThreeOSFileManager-macOS.zip"
 )
 
 echo "Created: $ZIP_PATH"

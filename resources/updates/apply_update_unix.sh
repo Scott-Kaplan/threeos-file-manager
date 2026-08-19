@@ -48,7 +48,7 @@ for _ in $(seq 1 120); do
     sleep 0.5
 done
 
-WORK_DIR="$(mktemp -d -t vaultpane-update-XXXXXX)"
+WORK_DIR="$(mktemp -d -t threeosfm-update-XXXXXX)"
 cleanup() {
     rm -rf "$WORK_DIR"
 }
@@ -57,9 +57,9 @@ trap cleanup EXIT
 unzip -q "$ZIP_PATH" -d "$WORK_DIR"
 
 if [[ "$PLATFORM" == "macos" ]]; then
-    APP_SOURCE="$(find "$WORK_DIR" -maxdepth 3 -type d -name 'VaultPane.app' | head -n 1)"
+    APP_SOURCE="$(find "$WORK_DIR" -maxdepth 3 -type d -name 'ThreeOSFileManager.app' | head -n 1)"
     if [[ -z "$APP_SOURCE" ]]; then
-        echo "Unable to locate VaultPane.app inside update archive." >&2
+        echo "Unable to locate ThreeOSFileManager.app inside update archive." >&2
         exit 1
     fi
 
@@ -70,14 +70,14 @@ if [[ "$PLATFORM" == "macos" ]]; then
 fi
 
 APP_SOURCE=""
-if [[ -d "$WORK_DIR/VaultPane" ]]; then
-    APP_SOURCE="$WORK_DIR/VaultPane"
+if [[ -d "$WORK_DIR/ThreeOSFileManager" ]]; then
+    APP_SOURCE="$WORK_DIR/ThreeOSFileManager"
 else
-    APP_SOURCE="$(find "$WORK_DIR" -maxdepth 2 -type d -name 'VaultPane' | head -n 1)"
+    APP_SOURCE="$(find "$WORK_DIR" -maxdepth 2 -type d -name 'ThreeOSFileManager' | head -n 1)"
 fi
 
 if [[ -z "$APP_SOURCE" ]]; then
-    echo "Unable to locate extracted VaultPane folder inside update archive." >&2
+    echo "Unable to locate extracted ThreeOSFileManager folder inside update archive." >&2
     exit 1
 fi
 
