@@ -27,18 +27,18 @@ python dev.py
 
 ##STEP 3
 # create distributable zip for end users
-bash -n packaging/ubuntu/install_launcher.sh && bash packaging/ubuntu/build_zip.sh && ls -lh dist/DualPaneFileManager/icon.png dist/DualPaneFileManager/icon.ico dist/DualPaneFileManager/install_launcher.sh
+bash -n packaging/ubuntu/install_launcher.sh && bash packaging/ubuntu/build_zip.sh && ls -lh dist/ThreeOSFileManager/icon.png dist/ThreeOSFileManager/icon.ico dist/ThreeOSFileManager/install_launcher.sh
 # you should see this in the last 4 lines
-Created: dist/DualPaneFileManager-ubuntu-mate-24.04.zip
--rw-rw-r-- 1 scott scott 3.4K Feb 16 20:10 dist/DualPaneFileManager/icon.ico
--rw-rw-r-- 1 scott scott 1.4K Feb 16 20:10 dist/DualPaneFileManager/icon.png
--rwxrwxr-x 1 scott scott 3.4K Feb 16 20:10 dist/DualPaneFileManager/install_launcher.sh
+Created: dist/ThreeOSFileManager-ubuntu-mate-24.04.zip
+-rw-rw-r-- 1 scott scott 3.4K Feb 16 20:10 dist/ThreeOSFileManager/icon.ico
+-rw-rw-r-- 1 scott scott 1.4K Feb 16 20:10 dist/ThreeOSFileManager/icon.png
+-rwxrwxr-x 1 scott scott 3.4K Feb 16 20:10 dist/ThreeOSFileManager/install_launcher.sh
 
 ##STEP 4
 # end-user install (no admin rights required)
 # 1) cd ~/Downloads (or your prefered directory)
-# 2) unzip DualPaneFileManager-ubuntu-mate-24.04.zip
-# 3) cd DualPaneFileManager
+# 2) unzip ThreeOSFileManager-ubuntu-mate-24.04.zip
+# 3) cd ThreeOSFileManager
 # 4) bash install_launcher.sh
 
 
@@ -66,10 +66,10 @@ THERE should only ever be one.
 git commit -a --allow-empty-message -m ""
 
 #To build "ThreeOSFileManager.exe" on Windows
-pyinstaller DualPaneFileManager.spec --noconfirm
+pyinstaller ThreeOSFileManager.spec --noconfirm
 
 #clean rebuild (removes old files first) on Windows
-rm -rf dist/DualPaneFileManager && pyinstaller DualPaneFileManager.spec --noconfirm
+rm -rf dist/ThreeOSFileManager && pyinstaller ThreeOSFileManager.spec --noconfirm
 
 
 ##STEP 5 (MAC ONLY)
@@ -78,23 +78,23 @@ source .venv/bin/activate
 bash -n packaging/macos/install_launcher.sh && bash -n packaging/macos/build_zip.sh
 
 # expected output artifact
-# dist/DualPaneFileManager-macOS.zip
+# dist/ThreeOSFileManager-macOS.zip
 
 # this build script also ensures mac app metadata/icon are correct:
-# - top-left app menu name: Dual Pane File Manager
+# - top-left app menu name: ThreeOS File Manager
 # - dock icon: resources/icon.png (converted to AppIcon.icns for the app bundle)
 
 ##STEP 6 (MAC END USER - NO ADMIN)
-# 1) download/copy DualPaneFileManager-macOS.zip
-# 2) unzip DualPaneFileManager-macOS.zip
-# 3) cd DualPaneFileManager-macOS
+# 1) download/copy ThreeOSFileManager-macOS.zip
+# 2) unzip ThreeOSFileManager-macOS.zip
+# 3) cd ThreeOSFileManager-macOS
 # 4) bash install_launcher.sh
-#    - installs app to ~/Applications/Dual Pane File Manager.app
+#    - installs app to ~/Applications/ThreeOS File Manager.app
 #    - adds app to Dock automatically
 #    - uses the bundled app icon from resources/icon.png
 
 ##STEP 7 (MAC UNINSTALL - NO ADMIN)
-# from the extracted DualPaneFileManager-macOS folder:
+# from the extracted ThreeOSFileManager-macOS folder:
 # bash uninstall_launcher.sh
-#    - removes ~/Applications/Dual Pane File Manager.app
-#    - removes pinned Dock entry for Dual Pane File Manager (if present)
+#    - removes ~/Applications/ThreeOS File Manager.app
+#    - removes pinned Dock entry for ThreeOS File Manager (if present)
