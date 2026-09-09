@@ -14,7 +14,7 @@ Platform instructions now live in:
 - `docs/platforms/WINDOWS.md`
 
 ## Active Queue
-- [x] Decide final product/binary naming strategy (`DualPaneFileManager` vs `ThreeOSFileManager`)
+- [x] Decide final product/binary naming strategy (`ThreeOSFileManager`)
 - [x] Verify macOS packaging flow end-to-end
 - [x] Complete residual naming migration in non-macOS packaging metadata
 - [ ] Verify Windows packaging flow end-to-end using current spec/workflow

@@ -6,9 +6,8 @@ cd "$ROOT_DIR"
 
 source .venv/bin/activate
 rm -rf build dist
-python -m PyInstaller DualPaneFileManager.ubuntu.spec --noconfirm
+python -m PyInstaller ThreeOSFileManager.ubuntu.spec --noconfirm
 
-mv dist/DualPaneFileManager dist/ThreeOSFileManager
 APP_DIR="dist/ThreeOSFileManager"
 INTERNAL_DIR="$APP_DIR/_internal"
 
