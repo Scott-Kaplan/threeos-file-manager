@@ -6,9 +6,10 @@ cd "$ROOT_DIR"
 
 source .venv/bin/activate
 rm -rf build dist
-pyinstaller threeosfm.ubuntu.spec --noconfirm
+python -m PyInstaller DualPaneFileManager.ubuntu.spec --noconfirm
 
-APP_DIR="dist/threeosfm"
+mv dist/DualPaneFileManager dist/ThreeOSFileManager
+APP_DIR="dist/ThreeOSFileManager"
 INTERNAL_DIR="$APP_DIR/_internal"
 
 cp -f "$INTERNAL_DIR/install_launcher.sh" "$APP_DIR/install_launcher.sh"
