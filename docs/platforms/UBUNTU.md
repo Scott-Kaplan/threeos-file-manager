@@ -25,16 +25,18 @@ bash -n packaging/ubuntu/build_zip.sh
 bash packaging/ubuntu/build_zip.sh
 ```
 
-Current expected output:
+Expected output:
 
 - `dist/ThreeOSFileManager-ubuntu-mate-24.04.zip`
 
 ## End-user install (no admin)
 
-1. Download `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
-2. Unzip the archive.
-3. `cd ThreeOSFileManager`
-4. Run `bash install_launcher.sh`
+1. Open a new terminal (not within Visual Studio code)
+2. `cd ~/Downloads` (or to your preferred folder).
+3. Download `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
+4. Unzip the archive `unzip ThreeOSFileManager-ubuntu-mate-24.04.zip`.
+5. `cd ThreeOSFileManager`
+6. Run `bash install_launcher.sh`
 
 ## Notes
 

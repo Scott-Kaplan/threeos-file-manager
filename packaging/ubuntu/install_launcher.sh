@@ -103,11 +103,15 @@ PY
 }
 
 if pin_to_mate_panel; then
-    echo "ThreeOS File Manager launcher installed and pinned to MATE top panel."
+    echo ""
+    echo "--> The ThreeOSFileManager launcher has been successfully installed!"
+    echo "--> And this should have been pinned to your MATE top panel."
+    echo "--> If not, you can launch it from the Application menu and drag it from there."
+    echo ""
 else
-    echo "ThreeOS File Manager launcher installed to Applications menu."
-    echo "Auto-pin to MATE top panel could not be completed in this session."
-    echo "You can right-click the app in menu and choose: Add this launcher to panel"
+    echo ""
+    echo "--> The ThreeOSFileManager launcher has been successfully installed!"
+    echo "--> However, auto-pinning it to the MATE top panel could not be completed in this session."
+    echo "--> To accomplish this, you can launch it from the Application menu and drag it from there."
+    echo ""
 fi
-
-echo "Done. You can launch via: ThreeOSFileManager"
