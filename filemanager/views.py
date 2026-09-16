@@ -1196,7 +1196,7 @@ class FileManagerWindow(QMainWindow):
 
         content = QWidget()
         outer_layout = QVBoxLayout(content)
-        outer_layout.setContentsMargins(8, 12, 8, 12)
+        outer_layout.setContentsMargins(8, 12, 8, 0)
         outer_layout.setSpacing(0)
 
         splitter_group = QWidget()
@@ -1204,11 +1204,6 @@ class FileManagerWindow(QMainWindow):
         splitter_layout.setContentsMargins(0, 0, 0, 0)
         splitter_layout.setSpacing(0)
         splitter_layout.addWidget(self.splitter, stretch=1)
-
-        bottom_pad = QWidget()
-        bottom_pad.setFixedHeight(14)
-        bottom_pad.setStyleSheet("background: transparent; border: none;")
-        splitter_layout.addWidget(bottom_pad)
         splitter_layout.addWidget(self.buttons_widget, stretch=0)
 
         outer_layout.addWidget(splitter_group, stretch=1)
@@ -1309,6 +1304,7 @@ class FileManagerWindow(QMainWindow):
     def _setup_update_ui(self):
         self.update_manager = UpdateManager(self)
         self.update_progress_dialog = None
+        self.statusBar().setSizeGripEnabled(False)
 
         help_menu = self.menuBar().addMenu("&Help")
 
