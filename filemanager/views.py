@@ -1311,7 +1311,7 @@ class FileManagerWindow(QMainWindow):
         self.update_progress_dialog = None
         status_bar = self.statusBar()
         status_bar.setSizeGripEnabled(False)
-        status_bar.setFixedHeight(24)
+        status_bar.setFixedHeight(22)
 
         help_menu = self.menuBar().addMenu("&Help")
 
