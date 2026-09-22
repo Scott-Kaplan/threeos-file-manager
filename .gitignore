@@ -32,6 +32,7 @@ MANIFEST
 *.manifest
 *.spec
 !threeosfm.spec
+!ThreeOSFileManager.ubuntu.spec
 
 # Installer logs
 pip-log.txt
