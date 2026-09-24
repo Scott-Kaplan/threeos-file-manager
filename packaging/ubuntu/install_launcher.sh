@@ -105,13 +105,13 @@ PY
 if pin_to_mate_panel; then
     echo ""
     echo "--> The ThreeOSFileManager launcher has been successfully installed!"
-    echo "--> And this should have been pinned to your MATE top panel."
+    echo "--> And this should have been pinned to your MATE panel (your screen may have flickered)."
     echo "--> If not, you can launch it from the Application menu and drag it from there."
     echo ""
 else
     echo ""
     echo "--> The ThreeOSFileManager launcher has been successfully installed!"
-    echo "--> However, auto-pinning it to the MATE top panel could not be completed in this session."
+    echo "--> However, auto-pinning it to the MATE panel could not be completed in this session."
     echo "--> To accomplish this, you can launch it from the Application menu and drag it from there."
     echo ""
 fi
