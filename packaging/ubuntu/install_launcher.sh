@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then
+    echo "Run this script with: bash install_launcher.sh"
+    return 1
+fi
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,6 +15,12 @@ ICO_ICON="$APP_DIR/icon.ico"
 if [[ ! -x "$APP_BIN" ]]; then
     echo "Error: executable not found at: $APP_BIN"
     echo "Run this script from inside the extracted ThreeOSFileManager folder."
+    exit 1
+fi
+
+if ! command -v ldconfig >/dev/null 2>&1 || ! ldconfig -p 2>/dev/null | grep -F 'libxcb-cursor.so.0' >/dev/null; then
+    echo "Error: Qt's X11 backend requires the libxcb-cursor0 runtime package."
+    echo "Install it with: sudo apt install libxcb-cursor0"
     exit 1
 fi
 
@@ -93,11 +104,6 @@ PY
     gsettings set "org.mate.panel.object:${object_path}" panel-right-stick false || true
     gsettings set "org.mate.panel.object:${object_path}" locked false || true
     gsettings set "org.mate.panel.object:${object_path}" launcher-location "$DESKTOP_FILE" || return 1
-
-    if command -v mate-panel >/dev/null 2>&1; then
-        mate-panel --replace >/dev/null 2>&1 &
-        disown || true
-    fi
 
     return 0
 }
