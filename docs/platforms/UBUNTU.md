@@ -41,10 +41,9 @@ The Ubuntu MATE Qt X11 backend requires `libxcb-cursor0`. Install it once with `
 6. Run `bash install_launcher.sh`
 
 ## Build distributable zip and install on this computer
-1. Open a new terminal (not within Visual Studio code)
-2. Open [the script's GitHub page](https://github.com/Scott-Kaplan/threeos-file-manager/blob/main/build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh) and click the download button (download it to your ~/Downloads directory or to your preferred directory).
-3. cd into that directory
-4. Run the script `bash build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh` (optionally pass a destination directory for the ZIP as the first argument)
+1. Open [the script's GitHub page](https://github.com/Scott-Kaplan/threeos-file-manager/blob/main/build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh) and click the download button (download it to your ~/Downloads directory or to your preferred directory).
+2. Open a new terminal (not within Visual Studio code) and cd into that directory
+3. Run the script `bash build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh` (optionally pass a destination directory for the ZIP as the first argument)
 
 ## Notes
 
