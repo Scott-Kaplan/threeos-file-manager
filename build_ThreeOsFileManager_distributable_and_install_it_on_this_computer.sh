@@ -3,6 +3,21 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 DOWNLOAD_DIR="$HOME/Downloads"
+
+DOWNLOAD_CHECK_DIR="$DOWNLOAD_DIR"
+if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
+	DOWNLOAD_CHECK_DIR="$HOME"
+fi
+
+echo "This build and installation may use about 4 GiB of disk space at peak."
+echo "Allow at least 5 GiB free on the filesystem containing the build and Downloads."
+df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR"
+read -r -p "Continue? [y/N] " response
+case "$response" in
+	[yY]|[yY][eE][sS]) ;;
+	*) echo "Cancelled; no changes were made."; exit 0 ;;
+esac
+
 mkdir -p "$DOWNLOAD_DIR"
 
 cd "$SCRIPT_DIR"
