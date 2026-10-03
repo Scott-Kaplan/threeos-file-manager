@@ -17,4 +17,11 @@ def open_file(path: str):
     elif sys.platform.startswith("darwin"):
         subprocess.run(["open", path])
     else:  # Linux
-        subprocess.run(["xdg-open", path])
+        env = os.environ.copy()
+        if getattr(sys, "frozen", False):
+            original_library_path = env.pop("LD_LIBRARY_PATH_ORIG", None)
+            if original_library_path is None:
+                env.pop("LD_LIBRARY_PATH", None)
+            else:
+                env["LD_LIBRARY_PATH"] = original_library_path
+        subprocess.Popen(["xdg-open", path], env=env)
