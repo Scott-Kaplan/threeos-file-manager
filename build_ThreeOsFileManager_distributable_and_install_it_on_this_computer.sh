@@ -2,6 +2,12 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+LOG_PATH="installation-report-$(date +%Y%m%d-%H%M%S).log"
+LOG_FILE="$SCRIPT_DIR/$LOG_PATH"
+exec > >(tee "$LOG_FILE") 2>&1
+trap 'status=$?; trap - EXIT; printf "\nScript finished with exit status %s.\nInstallation report: %s\n" "$status" "$LOG_PATH"; exit "$status"' EXIT
+set -x
+
 DOWNLOAD_DIR="$HOME/Downloads"
 
 DOWNLOAD_CHECK_DIR="$DOWNLOAD_DIR"
