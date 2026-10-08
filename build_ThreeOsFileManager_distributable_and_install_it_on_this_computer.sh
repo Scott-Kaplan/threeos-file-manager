@@ -18,8 +18,8 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 fi
 
 echo "This build and installation may use about 4 GiB of disk space at peak."
-echo "Allow at least 5 GiB free on the filesystem containing the build and Downloads."
-df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR"
+echo "Allow at least 5 GiB free.  This is what your system is currently using:"
+df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 read -r -p "Continue? [y/N] " response
 case "$response" in
 	[yY]|[yY][eE][sS]) ;;
