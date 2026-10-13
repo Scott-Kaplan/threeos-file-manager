@@ -1,13 +1,41 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SECONDS=0
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-LOG_PATH="installation-report-$(date +%Y%m%d-%H%M%S).log"
+LOG_PATH="installation-log_$(date '+%Y_%m_%d:%I_%M_%p').txt"
 LOG_FILE="$SCRIPT_DIR/$LOG_PATH"
-exec > >(tee "$LOG_FILE") 2>&1
+LOG_DEST="$SCRIPT_DIR/threeos-file-manager/logs/$LOG_PATH"
+PREVIOUS_LOGS_BACKUP="$SCRIPT_DIR/.threeos-file-manager-logs-backup-$$"
+CANCELLED=0
+: > "$LOG_FILE"
+exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
 BASH_XTRACEFD=3
-trap 'status=$?; trap - EXIT; printf "\nScript finished with exit status %s.\nInstallation report: %s\n" "$status" "$LOG_PATH"; exit "$status"' EXIT
+PS4=$'\n\nCOMMAND: '
+finish() {
+	status=$?
+	trap - EXIT
+	set +x
+	set +e
+	elapsed=$SECONDS
+	mkdir -p "$SCRIPT_DIR/threeos-file-manager/logs"
+	if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
+		cp -a "$PREVIOUS_LOGS_BACKUP/." "$SCRIPT_DIR/threeos-file-manager/logs/"
+		rm -rf "$PREVIOUS_LOGS_BACKUP"
+	fi
+	mv -f "$LOG_FILE" "$LOG_DEST"
+	if (( CANCELLED )); then
+		printf "The script was cancelled; no build or installation was performed.\n"
+	elif (( status == 0 )); then
+		printf "Build and installation completed successfully.\n"
+	else
+		printf "The build and installation stopped before completion (exit status %s).\n" "$status"
+	fi
+	printf "Installation report: ./threeos-file-manager/logs/%s\n" "$LOG_PATH"
+	printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
+}
+trap finish EXIT
 set -x
 
 DOWNLOAD_DIR="$HOME/Downloads"
@@ -23,14 +51,22 @@ df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 read -r -p "Continue? [y/N] " response
 case "$response" in
 	[yY]|[yY][eE][sS]) ;;
-	*) echo "Cancelled; no changes were made."; exit 0 ;;
+	*) CANCELLED=1; echo "Cancelled; no changes were made."; exit 0 ;;
 esac
 
 mkdir -p "$DOWNLOAD_DIR"
 
 cd "$SCRIPT_DIR"
+if [[ -d threeos-file-manager/logs ]]; then
+	mv threeos-file-manager/logs "$PREVIOUS_LOGS_BACKUP"
+fi
 rm -rf threeos-file-manager
 git clone git@github.com:Scott-Kaplan/threeos-file-manager.git
+mkdir -p threeos-file-manager/logs
+if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
+	cp -a "$PREVIOUS_LOGS_BACKUP/." threeos-file-manager/logs/
+	rm -rf "$PREVIOUS_LOGS_BACKUP"
+fi
 cd threeos-file-manager
 
 sudo apt install python3.12-venv libxcb-cursor0
