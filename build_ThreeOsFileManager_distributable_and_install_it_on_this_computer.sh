@@ -14,6 +14,12 @@ exec 3>>"$LOG_FILE"
 BASH_XTRACEFD=3
 PS4=''
 trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|df|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: " >&3; fi' DEBUG
+print_section() {
+	printf '\n%s\n  %s\n%s\n\n' \
+		'============================================================' \
+		"$1" \
+		'============================================================'
+}
 finish() {
 	status=$?
 	trap - EXIT
@@ -46,16 +52,18 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 	DOWNLOAD_CHECK_DIR="$HOME"
 fi
 
-echo "In order to build and install ThreeOS File Manager,"
-echo "it may require up to 5 GB disk space to be free."
-echo "This is what your system currently has available:"
+print_section "THREEOS FILE MANAGER | BUILD AND INSTALL"
+printf 'Disk space requirement: up to 5 GB free.\n\n'
+printf 'Available space on the relevant filesystems:\n'
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
-read -r -p "Continue? [y/N] " response
+printf '\n'
+read -r -p "Continue with build and installation? [y/N]: " response
 case "$response" in
 	[yY]|[yY][eE][sS]) ;;
 	*) CANCELLED=1; echo "Cancelled; no changes were made."; exit 0 ;;
 esac
 
+print_section "PREPARING SOURCE"
 mkdir -p "$DOWNLOAD_DIR"
 
 cd "$SCRIPT_DIR"
@@ -71,15 +79,18 @@ if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
 fi
 cd threeos-file-manager
 
+print_section "INSTALLING BUILD DEPENDENCIES"
 sudo apt install python3.12-venv libxcb-cursor0
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install PySide6 psutil watchdog send2trash pyinstaller
+print_section "BUILDING INSTALLER"
 bash -n packaging/ubuntu/install_launcher.sh
 bash -n packaging/ubuntu/build_zip.sh
 bash packaging/ubuntu/build_zip.sh
 
+print_section "INSTALLING APPLICATION"
 mv dist/ThreeOSFileManager-ubuntu-mate-24.04.zip "$DOWNLOAD_DIR/"
 cd "$DOWNLOAD_DIR"
 unzip -o ThreeOSFileManager-ubuntu-mate-24.04.zip
