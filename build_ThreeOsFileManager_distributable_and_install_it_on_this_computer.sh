@@ -12,7 +12,8 @@ CANCELLED=0
 exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
 BASH_XTRACEFD=3
-PS4=$'\n\nCOMMAND: '
+PS4=''
+trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|df|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: " >&3; fi' DEBUG
 finish() {
 	status=$?
 	trap - EXIT
@@ -45,8 +46,8 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 	DOWNLOAD_CHECK_DIR="$HOME"
 fi
 
-echo "This build and installation may use about 4 GiB of disk space at peak."
-echo "Allow at least 5 GiB free.  This is what your system is currently using:"
+echo "In order to build and install ThreeOS File Manager, it could require up to 5 GB disk space to be free."
+echo "This is what your system is currently using and has available:"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 read -r -p "Continue? [y/N] " response
 case "$response" in
