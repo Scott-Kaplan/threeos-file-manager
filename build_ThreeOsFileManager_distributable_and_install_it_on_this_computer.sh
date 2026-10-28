@@ -46,8 +46,9 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 	DOWNLOAD_CHECK_DIR="$HOME"
 fi
 
-echo "In order to build and install ThreeOS File Manager, it could require up to 5 GB disk space to be free."
-echo "This is what your system is currently using and has available:"
+echo "In order to build and install ThreeOS File Manager,"
+echo "it may require up to 5 GB disk space to be free."
+echo "This is what your system currently has available:"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 read -r -p "Continue? [y/N] " response
 case "$response" in
