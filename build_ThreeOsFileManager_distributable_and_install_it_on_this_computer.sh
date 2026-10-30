@@ -52,7 +52,7 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 	DOWNLOAD_CHECK_DIR="$HOME"
 fi
 
-print_section "THREEOS FILE MANAGER | BUILD AND INSTALL"
+print_section "ThreeOS File Manager - build & install"
 printf 'Disk space requirement: up to 5 GB free.\n\n'
 printf 'Available space on the relevant filesystems:\n'
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
