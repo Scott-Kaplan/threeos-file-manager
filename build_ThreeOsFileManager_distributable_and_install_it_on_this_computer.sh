@@ -53,8 +53,8 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 fi
 
 print_section "ThreeOS File Manager - build & install"
-printf 'Available disk space required: up to 5 GB free.\n\n'
-printf 'This computer's disk space utilization is:\n'
+printf "Available disk space required: up to 5 GB free.\n\n"
+printf "Your computer's disk space utilization is:\n"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 printf '\n'
 read -r -p "Continue with build and installation? [y/N]: " response
