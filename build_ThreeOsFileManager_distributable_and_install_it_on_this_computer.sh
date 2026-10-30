@@ -23,7 +23,11 @@ print_section() {
 cancel_without_report() {
 	trap - EXIT INT DEBUG
 	set +x
-	printf "\n\n"
+	if [[ ${1:-} == interrupt ]]; then
+		printf "\n\n"
+	else
+		printf "\n"
+	fi
 	rm -f -- "$LOG_FILE"
 	exit 130
 }
@@ -64,7 +68,7 @@ printf "Available disk space required: up to 5 GB free.\n\n"
 printf "Your computer's disk space utilization is:\n"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 printf '\n'
-trap cancel_without_report INT
+trap 'cancel_without_report interrupt' INT
 if ! read -r -p "Continue with build and installation? [y/N]: " response; then
 	cancel_without_report
 fi
