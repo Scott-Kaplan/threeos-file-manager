@@ -20,6 +20,13 @@ print_section() {
 		"$1" \
 		'============================================================'
 }
+cancel_without_report() {
+	trap - EXIT INT DEBUG
+	set +x
+	printf "\n\n"
+	rm -f -- "$LOG_FILE"
+	exit 130
+}
 finish() {
 	status=$?
 	trap - EXIT
@@ -57,15 +64,14 @@ printf "Available disk space required: up to 5 GB free.\n\n"
 printf "Your computer's disk space utilization is:\n"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
 printf '\n'
-trap 'trap - EXIT INT DEBUG; set +x; printf "\n\n"; rm -f -- "$LOG_FILE"; exit 130' INT
+trap cancel_without_report INT
 if ! read -r -p "Continue with build and installation? [y/N]: " response; then
-	CANCELLED=1
-	exit 130
+	cancel_without_report
 fi
 trap - INT
 case "$response" in
 	[yY]|[yY][eE][sS]) ;;
-	*) CANCELLED=1; echo "Cancelled; no changes were made."; exit 0 ;;
+	*) cancel_without_report ;;
 esac
 
 print_section "PREPARING SOURCE"
