@@ -13,10 +13,17 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
 trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: %s\n" "$BASH_COMMAND" >&3; fi' DEBUG
 print_section() {
-	printf '\n%s\n  %s\n%s\n\n' \
-		'============================================================' \
-		"$1" \
-		'============================================================'
+	if [[ ${2:-} == no-leading-blank ]]; then
+		printf '%s\n  %s\n%s\n\n' \
+			'============================================================' \
+			"$1" \
+			'============================================================'
+	else
+		printf '\n%s\n  %s\n%s\n\n' \
+			'============================================================' \
+			"$1" \
+			'============================================================'
+	fi
 }
 cancel_without_report() {
 	trap - EXIT INT DEBUG
@@ -60,7 +67,7 @@ if [[ ! -d "$DOWNLOAD_CHECK_DIR" ]]; then
 	DOWNLOAD_CHECK_DIR="$HOME"
 fi
 
-print_section "ThreeOS File Manager - build & install"
+print_section "ThreeOS File Manager - build & install" no-leading-blank
 printf "Available disk space required: up to 5 GB free.\n\n"
 printf "Your computer's disk space utilization is:\n"
 df -h "$SCRIPT_DIR" "$DOWNLOAD_CHECK_DIR" | awk 'NR == 1 || !seen[$0]++'
