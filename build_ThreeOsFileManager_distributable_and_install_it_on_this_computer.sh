@@ -11,9 +11,7 @@ CANCELLED=0
 : > "$LOG_FILE"
 exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
-BASH_XTRACEFD=3
-PS4=''
-trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|df|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: " >&3; fi' DEBUG
+trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: %s\n" "$BASH_COMMAND" >&3; fi' DEBUG
 print_section() {
 	printf '\n%s\n  %s\n%s\n\n' \
 		'============================================================' \
@@ -54,7 +52,6 @@ finish() {
 	printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
 }
 trap finish EXIT
-set -x
 
 DOWNLOAD_DIR="$HOME/Downloads"
 
