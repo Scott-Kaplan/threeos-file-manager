@@ -11,7 +11,19 @@ CANCELLED=0
 : > "$LOG_FILE"
 exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
-trap 'if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then printf "COMMAND: %s\n" "$BASH_COMMAND" >&3; fi' DEBUG
+trap '
+	if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then
+		logged_command=$BASH_COMMAND
+		for variable_name in SCRIPT_DIR LOG_FILE LOG_DEST PREVIOUS_LOGS_BACKUP DOWNLOAD_DIR DOWNLOAD_CHECK_DIR; do
+			if [[ -v $variable_name ]]; then
+				variable_value=${!variable_name}
+				logged_command=${logged_command//\$\{$variable_name\}/$variable_value}
+				logged_command=${logged_command//\$$variable_name/$variable_value}
+			fi
+		done
+		printf "COMMAND: %s\n" "$logged_command" >&3
+	fi
+' DEBUG
 print_section() {
 	if [[ ${2:-} == no-leading-blank ]]; then
 		printf '%s\n  %s\n%s\n\n' \
