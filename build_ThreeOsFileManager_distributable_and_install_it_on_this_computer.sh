@@ -12,7 +12,7 @@ CANCELLED=0
 exec > >(tee -a "$LOG_FILE") 2>&1
 exec 3>>"$LOG_FILE"
 trap '
-	if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then
+	if [[ "$BASH_COMMAND" =~ ^(mkdir|cp|rm|mv|cd|git|sudo|python3|source|python|bash[[:space:]]+-n|bash[[:space:]]+packaging|unzip|bash[[:space:]]+install_launcher\.sh)([[:space:]]|$) ]]; then
 		logged_command=$BASH_COMMAND
 		for variable_name in SCRIPT_DIR LOG_FILE LOG_DEST PREVIOUS_LOGS_BACKUP DOWNLOAD_DIR DOWNLOAD_CHECK_DIR; do
 			if [[ -v $variable_name ]]; then
@@ -69,6 +69,7 @@ finish() {
 	fi
 	printf "Installation report: ./threeos-file-manager/logs/%s\n" "$LOG_PATH"
 	printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
+	printf "\n"
 }
 trap finish EXIT
 
@@ -103,7 +104,7 @@ if [[ -d threeos-file-manager/logs ]]; then
 	mv threeos-file-manager/logs "$PREVIOUS_LOGS_BACKUP"
 fi
 rm -rf threeos-file-manager
-git clone git@github.com:Scott-Kaplan/threeos-file-manager.git
+git clone --progress git@github.com:Scott-Kaplan/threeos-file-manager.git
 mkdir -p threeos-file-manager/logs
 if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
 	cp -a "$PREVIOUS_LOGS_BACKUP/." threeos-file-manager/logs/
