@@ -59,6 +59,10 @@ finish() {
 		cp -a "$PREVIOUS_LOGS_BACKUP/." "$SCRIPT_DIR/threeos-file-manager/logs/"
 		rm -rf "$PREVIOUS_LOGS_BACKUP"
 	fi
+	trap - DEBUG
+	awk 'BEGIN { RS="[\r\n]+"; ORS="\n" } !(/^(remote: )?(Counting objects|Compressing objects|Receiving objects|Resolving deltas):/ && /[0-9]+%/ && $0 !~ /done\./) { print }' "$LOG_FILE" > "$LOG_FILE.filtered"
+	cat "$LOG_FILE.filtered" > "$LOG_FILE"
+	rm -f "$LOG_FILE.filtered"
 	mv -f "$LOG_FILE" "$LOG_DEST"
 	if (( CANCELLED )); then
 		printf "The script was cancelled; no build or installation was performed.\n"
