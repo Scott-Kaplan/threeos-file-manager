@@ -60,7 +60,7 @@ finish() {
 		rm -rf "$PREVIOUS_LOGS_BACKUP"
 	fi
 	trap - DEBUG
-	awk 'BEGIN { RS="[\r\n]+"; ORS="\n" } !(/^(remote: )?(Counting objects|Compressing objects|Receiving objects|Resolving deltas):/ && /[0-9]+%/ && $0 !~ /done\./) { print }' "$LOG_FILE" > "$LOG_FILE.filtered"
+	awk 'BEGIN { RS="\r\n|\r|\n"; ORS="\n" } !(/^(remote: )?(Counting objects|Compressing objects|Receiving objects|Resolving deltas):/ && /[0-9]+%/ && $0 !~ /done\./) { print }' "$LOG_FILE" > "$LOG_FILE.filtered"
 	cat "$LOG_FILE.filtered" > "$LOG_FILE"
 	rm -f "$LOG_FILE.filtered"
 	mv -f "$LOG_FILE" "$LOG_DEST"
