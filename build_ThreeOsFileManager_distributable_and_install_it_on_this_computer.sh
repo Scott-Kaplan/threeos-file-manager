@@ -99,7 +99,7 @@ case "$response" in
 	*) cancel_without_report ;;
 esac
 
-printf '\n'
+printf '\n' >&3
 print_section "PREPARING SOURCE"
 mkdir -p "$DOWNLOAD_DIR"
 
