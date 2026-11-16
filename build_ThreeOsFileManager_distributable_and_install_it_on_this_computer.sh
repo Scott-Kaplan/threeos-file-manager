@@ -5,7 +5,7 @@ SECONDS=0
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LOG_PATH="installation-log_$(date '+%Y_%m_%d:%I_%M_%p').txt"
 LOG_FILE="$SCRIPT_DIR/$LOG_PATH"
-LOG_DEST="$SCRIPT_DIR/threeos-file-manager/logs/$LOG_PATH"
+LOG_DEST="$SCRIPT_DIR/logs/$LOG_PATH"
 PREVIOUS_LOGS_BACKUP="$SCRIPT_DIR/.threeos-file-manager-logs-backup-$$"
 CANCELLED=0
 : > "$LOG_FILE"
@@ -54,7 +54,7 @@ finish() {
 	set +x
 	set +e
 	elapsed=$SECONDS
-	mkdir -p "$SCRIPT_DIR/threeos-file-manager/logs"
+	mkdir -p "$SCRIPT_DIR/logs"
 	if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
 		cp -a "$PREVIOUS_LOGS_BACKUP/." "$SCRIPT_DIR/threeos-file-manager/logs/"
 		rm -rf "$PREVIOUS_LOGS_BACKUP"
@@ -71,7 +71,7 @@ finish() {
 	else
 		printf "The build and installation stopped before completion (exit status %s).\n" "$status"
 	fi
-	printf "Installation report: ./threeos-file-manager/logs/%s\n" "$LOG_PATH"
+	printf "Installation report: %s\n" "$LOG_DEST"
 	printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
 	printf "\n"
 }
