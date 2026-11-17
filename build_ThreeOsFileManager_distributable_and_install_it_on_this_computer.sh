@@ -67,7 +67,7 @@ finish() {
 	if (( CANCELLED )); then
 		printf "The script was cancelled; no build or installation was performed.\n"
 	elif (( status == 0 )); then
-		printf "Build and installation completed successfully.\n"
+		printf "\nBuild and installation completed successfully.\n"
 	else
 		printf "The build and installation stopped before completion (exit status %s).\n" "$status"
 	fi
