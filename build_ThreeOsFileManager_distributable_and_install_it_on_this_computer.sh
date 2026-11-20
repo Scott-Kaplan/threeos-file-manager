@@ -21,7 +21,7 @@ trap '
 				logged_command=${logged_command//\$$variable_name/$variable_value}
 			fi
 		done
-		printf "COMMAND: %s\n" "$logged_command" >&3
+		printf "$ %s\n" "$logged_command" >&3
 	fi
 ' DEBUG
 print_section() {
