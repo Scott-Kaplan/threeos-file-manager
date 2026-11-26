@@ -125,7 +125,7 @@ python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 print_section "BUILDING INSTALLER"
 bash -n packaging/ubuntu/install_launcher.sh
 bash -n packaging/ubuntu/build_zip.sh
-bash packaging/ubuntu/build_zip.sh | sed --unbuffered 's/ INFO: Build complete! The results are available in: .*/ INFO: Executable build finished; packaging the distributable now./'
+bash packaging/ubuntu/build_zip.sh 2>&1 | sed --unbuffered 's/ INFO: Build complete! The results are available in: .*/ INFO: Executable build finished; packaging the distributable now./'
 
 print_section "INSTALLING APPLICATION"
 mv dist/ThreeOSFileManager-ubuntu-mate-24.04.zip "$DOWNLOAD_DIR/"
