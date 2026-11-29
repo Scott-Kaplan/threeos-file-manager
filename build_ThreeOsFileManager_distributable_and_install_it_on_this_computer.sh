@@ -48,12 +48,15 @@ cancel_without_report() {
 	rm -f -- "$LOG_FILE"
 	exit 130
 }
+handle_interrupt() {
+	CANCELLED=1
+	exit 130
+}
 finish() {
 	status=$?
 	trap - EXIT
 	set +x
 	set +e
-	elapsed=$SECONDS
 	mkdir -p "$SCRIPT_DIR/threeos-file-manager/logs"
 	if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
 		cp -a "$PREVIOUS_LOGS_BACKUP/." "$SCRIPT_DIR/threeos-file-manager/logs/"
@@ -65,14 +68,17 @@ finish() {
 	rm -f "$LOG_FILE.filtered"
 	mv -f "$LOG_FILE" "$LOG_DEST"
 	if (( CANCELLED )); then
-		printf "The script was cancelled; no build or installation was performed.\n"
+		printf "\nThe script was cancelled; build and installation did not complete.\n"
 	elif (( status == 0 )); then
 		printf "\nBuild and installation completed successfully.\n"
 	else
 		printf "The build and installation stopped before completion (exit status %s).\n" "$status"
 	fi
 	printf "Installation report: %s\n" "$LOG_DEST"
-	printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
+	if (( ! CANCELLED && status == 0 )); then
+		elapsed=$SECONDS
+		printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
+	fi
 	printf "\n"
 }
 trap finish EXIT
@@ -98,6 +104,7 @@ case "$response" in
 	[yY]|[yY][eE][sS]) ;;
 	*) cancel_without_report ;;
 esac
+trap handle_interrupt INT
 
 printf '\n' >&3
 print_section "PREPARING SOURCE"
