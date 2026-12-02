@@ -123,7 +123,19 @@ if [[ -d "$PREVIOUS_LOGS_BACKUP" ]]; then
 fi
 cd threeos-file-manager
 
-print_section "INSTALLING BUILD DEPENDENCIES"
+print_section "INSTALLING SYSTEM BUILD DEPENDENCIES"
+printf "The next step will execute this command:\nsudo apt install python3.12-venv libxcb-cursor0\n\n"
+if ! read -r -p "Proceed with installing python3.12-venv and libxcb-cursor0? [y/N]: " apt_response; then
+	apt_response=
+fi
+case "$apt_response" in
+	[yY]|[yY][eE][sS]) ;;
+	*)
+		printf "System package installation declined; stopping before installing dependencies.\n"
+		CANCELLED=1
+		exit 130
+		;;
+esac
 sudo apt install python3.12-venv libxcb-cursor0
 python3 -m venv .venv
 source .venv/bin/activate
