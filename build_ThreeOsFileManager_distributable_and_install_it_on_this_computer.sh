@@ -139,6 +139,18 @@ esac
 sudo apt install python3.12-venv libxcb-cursor0
 python3 -m venv .venv
 source .venv/bin/activate
+printf "\nThe next step will execute this command in the project's virtual environment:\npython -m pip install --upgrade pip\n\n"
+if ! read -r -p "Proceed with upgrading pip in the project virtual environment? [y/N]: " pip_response; then
+	pip_response=
+fi
+case "$pip_response" in
+	[yY]|[yY][eE][sS]) ;;
+	*)
+		printf "Pip upgrade declined; stopping before upgrading pip.\n"
+		CANCELLED=1
+		exit 130
+		;;
+esac
 python -m pip install --upgrade pip
 python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 print_section "BUILDING INSTALLER"
