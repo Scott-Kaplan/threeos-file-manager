@@ -125,9 +125,10 @@ cd threeos-file-manager
 
 print_section "INSTALLING SYSTEM BUILD DEPENDENCIES"
 printf "This script wants to execute this command\n$ sudo apt install python3.12-venv libxcb-cursor0\n"
-if ! read -r -p "Proceed? [y/N]: " apt_response; then
+if ! read -r -s -p "Proceed? [y/N]: " apt_response; then
 	apt_response=
 fi
+printf '%s\n' "$apt_response"
 case "$apt_response" in
 	[yY]|[yY][eE][sS]) ;;
 	*)
@@ -140,9 +141,10 @@ sudo apt install python3.12-venv libxcb-cursor0
 python3 -m venv .venv
 source .venv/bin/activate
 printf "\nThis script wants to execute this command\n$ python -m pip install --upgrade pip\nin the project's virtual environment.\n"
-if ! read -r -p "Proceed? [y/N]: " pip_response; then
+if ! read -r -s -p "Proceed? [y/N]: " pip_response; then
 	pip_response=
 fi
+printf '%s\n' "$pip_response"
 case "$pip_response" in
 	[yY]|[yY][eE][sS]) ;;
 	*)
@@ -153,9 +155,10 @@ case "$pip_response" in
 esac
 python -m pip install --upgrade pip
 printf "\nThis script wants to execute this command\n$ python -m pip install PySide6 psutil watchdog send2trash pyinstaller\nin the project's virtual environment.\n"
-if ! read -r -p "Proceed? [y/N]: " dependencies_response; then
+if ! read -r -s -p "Proceed? [y/N]: " dependencies_response; then
 	dependencies_response=
 fi
+printf '%s\n' "$dependencies_response"
 case "$dependencies_response" in
 	[yY]|[yY][eE][sS]) ;;
 	*)
