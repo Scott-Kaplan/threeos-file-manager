@@ -124,8 +124,8 @@ fi
 cd threeos-file-manager
 
 print_section "INSTALLING SYSTEM BUILD DEPENDENCIES"
-printf "The next step will execute this command:\nsudo apt install python3.12-venv libxcb-cursor0\n\n"
-if ! read -r -p "Proceed with installing python3.12-venv and libxcb-cursor0? [y/N]: " apt_response; then
+printf "This script wants to execute this command\n$ sudo apt install python3.12-venv libxcb-cursor0\n"
+if ! read -r -p "Proceed? [y/N]: " apt_response; then
 	apt_response=
 fi
 case "$apt_response" in
@@ -139,8 +139,8 @@ esac
 sudo apt install python3.12-venv libxcb-cursor0
 python3 -m venv .venv
 source .venv/bin/activate
-printf "\nThe next step will execute this command in the project's virtual environment:\npython -m pip install --upgrade pip\n\n"
-if ! read -r -p "Proceed with upgrading pip in the project virtual environment? [y/N]: " pip_response; then
+printf "\nThis script wants to execute this command\n$ python -m pip install --upgrade pip\nin the project's virtual environment.\n"
+if ! read -r -p "Proceed? [y/N]: " pip_response; then
 	pip_response=
 fi
 case "$pip_response" in
@@ -152,6 +152,18 @@ case "$pip_response" in
 		;;
 esac
 python -m pip install --upgrade pip
+printf "\nThis script wants to execute this command\n$ python -m pip install PySide6 psutil watchdog send2trash pyinstaller\nin the project's virtual environment.\n"
+if ! read -r -p "Proceed? [y/N]: " dependencies_response; then
+	dependencies_response=
+fi
+case "$dependencies_response" in
+	[yY]|[yY][eE][sS]) ;;
+	*)
+		printf "Build dependency installation declined; stopping before installing Python packages.\n"
+		CANCELLED=1
+		exit 130
+		;;
+esac
 python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 print_section "BUILDING INSTALLER"
 bash -n packaging/ubuntu/install_launcher.sh
