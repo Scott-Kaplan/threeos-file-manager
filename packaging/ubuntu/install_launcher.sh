@@ -47,7 +47,7 @@ cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=ThreeOSFileManager
+Name=ThreeOS File Manager
 Comment=Fast side-by-side file browsing
 Exec=$APP_BIN
 Path=$APP_DIR

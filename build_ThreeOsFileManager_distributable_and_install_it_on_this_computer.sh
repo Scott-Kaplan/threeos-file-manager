@@ -80,6 +80,9 @@ finish() {
 		printf "The time it took to execute this script: %d Minutes %02d seconds\n" "$((elapsed / 60))" "$((elapsed % 60))"
 	fi
 	printf "\n"
+	if (( ! CANCELLED && status == 0 )); then
+		printf "The ThreeOSFileManager launcher has been successfully installed!\n\n"
+	fi
 }
 trap finish EXIT
 

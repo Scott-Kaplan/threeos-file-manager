@@ -1,5 +1,5 @@
 APP_NAME = "ThreeOS File Manager"
-APP_DISPLAY_NAME = "ThreeOSFileManager"
+APP_DISPLAY_NAME = "ThreeOS File Manager"
 APP_VERSION = "1.0.0"
 APP_USER_MODEL_ID = "com.ThreeOSFileManager.app.1.0"
 
