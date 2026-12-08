@@ -81,7 +81,7 @@ finish() {
 	fi
 	printf "\n"
 	if (( ! CANCELLED && status == 0 )); then
-		printf "The ThreeOSFileManager launcher has been successfully installed!\n\n"
+		printf "The ThreeOS File Manager has been successfully installed & is available in your Application Menu!\n\n"
 	fi
 }
 trap finish EXIT
