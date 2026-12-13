@@ -1,6 +1,6 @@
 # Ubuntu
 
-## For end users: install the prebuilt app
+## For end users: install the prebuilt app (admin rights are not required)
 
 Use this path if you only want to install and run ThreeOS File Manager. You do not need to build it from source.
 
