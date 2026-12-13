@@ -1,6 +1,30 @@
-# Ubuntu Build & Install
+# Ubuntu
 
-## First-time setup (developer)
+## For end users: install the prebuilt app
+
+Use this path if you only want to install and run ThreeOS File Manager. You do not need to build it from source.
+
+1. Download `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
+2. Open a terminal and go to the folder containing the downloaded archive, for example `cd ~/Downloads`.
+3. Install the Qt runtime dependency if it is not already installed. This system package step requires administrator authorization:
+
+	```bash
+	sudo apt install libxcb-cursor0
+	```
+
+4. Extract and install the launcher:
+
+	```bash
+	unzip -o ThreeOSFileManager-ubuntu-mate-24.04.zip
+	cd ThreeOSFileManager
+	bash install_launcher.sh
+	```
+
+The launcher is installed for your user account. You can then open ThreeOS File Manager from the Applications menu.
+
+## For developers and maintainers
+
+### Set up the source environment
 
 ```text
 sudo apt install python3.12-venv libxcb-cursor0
@@ -10,14 +34,14 @@ python -m pip install --upgrade pip
 python -m pip install PySide6 psutil watchdog send2trash pyinstaller
 ```
 
-Run in dev mode:
+### Run in development mode
 
 ```text
 source .venv/bin/activate
 python dev.py
 ```
 
-## Build distributable zip
+### Build a distributable zip
 
 ```text
 bash -n packaging/ubuntu/install_launcher.sh
@@ -29,18 +53,10 @@ Expected output:
 
 - `dist/ThreeOSFileManager-ubuntu-mate-24.04.zip`
 
-## End-user install (no admin)
+### Build and install on this computer
 
-The Ubuntu MATE Qt X11 backend requires `libxcb-cursor0`. Install it once with `sudo apt install libxcb-cursor0`.
+This automated workflow downloads the source, installs build dependencies, builds the distributable, and installs the app. It may request administrator authorization for system packages and asks before running package-install commands.
 
-1. Open a new terminal (not within Visual Studio code)
-2. `cd ~/Downloads` (or to your preferred folder).
-3. Download `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
-4. Unzip the archive `unzip -o ThreeOSFileManager-ubuntu-mate-24.04.zip`.
-5. `cd ThreeOSFileManager`
-6. Run `bash install_launcher.sh`
-
-## Build distributable zip and install on this computer
-1. Open [the script's GitHub page](https://github.com/Scott-Kaplan/threeos-file-manager/blob/main/build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh) and click the download button (download it to your ~/Downloads directory or to your preferred directory).
-2. Open a new terminal (not within Visual Studio Code) and cd into that directory
-3. Run the script `bash build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh`
+1. Download the [build-and-install script](https://github.com/Scott-Kaplan/threeos-file-manager/blob/main/build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh).
+2. Open a terminal in the folder where you saved it.
+3. Run `bash build_ThreeOsFileManager_distributable_and_install_it_on_this_computer.sh`.
