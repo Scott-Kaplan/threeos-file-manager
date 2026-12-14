@@ -2,7 +2,7 @@
 
 ## For end users: install the prebuilt app (admin rights are not required)
 
-Use this path if you only want to install and run ThreeOS File Manager. You do not need to build it from source.
+Use this path if you only want to run ThreeOS File Manager. You do not need to build it from source.
 
 1. On the [ThreeOS File Manager GitHub Releases page](https://github.com/Scott-Kaplan/threeos-file-manager/releases), download the latest Ubuntu asset: `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
 2. Open a terminal and go to the folder containing the downloaded archive, for example `cd ~/Downloads`.
