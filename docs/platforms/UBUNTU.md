@@ -4,7 +4,7 @@
 
 Follow these steps if you just want to run ThreeOS File Manager.
 
-1. On the [ThreeOS File Manager GitHub Releases page](https://github.com/Scott-Kaplan/threeos-file-manager/releases), download the latest Ubuntu asset: `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
+1. On the [ThreeOS File Manager GitHub Releases page](https://github.com/Scott-Kaplan/threeos-file-manager/releases), download the latest Ubuntu zip: `ThreeOSFileManager-ubuntu-mate-24.04.zip`.
 2. Open a terminal and go to the folder containing the downloaded archive, for example `cd ~/Downloads`.
 3. Install the Qt runtime dependency if it is not already installed. This system package step requires administrator authorization:
 
