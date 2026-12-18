@@ -29,7 +29,7 @@ python dev.py
 # create distributable zip for end users
 bash -n packaging/ubuntu/install_launcher.sh && bash packaging/ubuntu/build_zip.sh && ls -lh dist/ThreeOSFileManager/icon.png dist/ThreeOSFileManager/icon.ico dist/ThreeOSFileManager/install_launcher.sh
 # you should see this in the last 4 lines
-Created: dist/ThreeOSFileManager-ubuntu-mate-24.04.zip
+Created: dist/ThreeOSFileManager-ubuntu-mate.zip
 -rw-rw-r-- 1 scott scott 3.4K Feb 16 20:10 dist/ThreeOSFileManager/icon.ico
 -rw-rw-r-- 1 scott scott 1.4K Feb 16 20:10 dist/ThreeOSFileManager/icon.png
 -rwxrwxr-x 1 scott scott 3.4K Feb 16 20:10 dist/ThreeOSFileManager/install_launcher.sh
@@ -37,7 +37,7 @@ Created: dist/ThreeOSFileManager-ubuntu-mate-24.04.zip
 ##STEP 4
 # end-user install (no admin rights required)
 # 1) cd ~/Downloads (or your prefered directory)
-# 2) unzip ThreeOSFileManager-ubuntu-mate-24.04.zip
+# 2) unzip ThreeOSFileManager-ubuntu-mate.zip
 # 3) cd ThreeOSFileManager
 # 4) bash install_launcher.sh
 

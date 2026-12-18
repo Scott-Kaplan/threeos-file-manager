@@ -177,8 +177,8 @@ bash -n packaging/ubuntu/build_zip.sh
 bash packaging/ubuntu/build_zip.sh 2>&1 | sed --unbuffered 's/ INFO: Build complete! The results are available in: .*/ INFO: Executable build finished; packaging the distributable now./'
 
 print_section "INSTALLING APPLICATION"
-mv dist/ThreeOSFileManager-ubuntu-mate-24.04.zip "$DOWNLOAD_DIR/"
+mv dist/ThreeOSFileManager-ubuntu-mate.zip "$DOWNLOAD_DIR/"
 cd "$DOWNLOAD_DIR"
-unzip -o ThreeOSFileManager-ubuntu-mate-24.04.zip
+unzip -o ThreeOSFileManager-ubuntu-mate.zip
 cd ThreeOSFileManager
 bash install_launcher.sh

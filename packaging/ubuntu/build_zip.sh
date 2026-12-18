@@ -16,7 +16,7 @@ cp -f "$INTERNAL_DIR/icon.ico" "$APP_DIR/icon.ico"
 cp -f "$INTERNAL_DIR/icon.png" "$APP_DIR/icon.png"
 chmod +x "$APP_DIR/install_launcher.sh"
 
-rm -f dist/ThreeOSFileManager-ubuntu-mate-24.04.zip
-(cd dist && zip -rq ThreeOSFileManager-ubuntu-mate-24.04.zip ThreeOSFileManager)
+rm -f dist/ThreeOSFileManager-ubuntu-mate.zip
+(cd dist && zip -rq ThreeOSFileManager-ubuntu-mate.zip ThreeOSFileManager)
 
-echo "Created: dist/ThreeOSFileManager-ubuntu-mate-24.04.zip"
+echo "Created: dist/ThreeOSFileManager-ubuntu-mate.zip"
