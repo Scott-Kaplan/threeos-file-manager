@@ -13,8 +13,7 @@ Follow these steps if you just want to run ThreeOS File Manager.
 	cd ThreeOSFileManager
 	bash install_launcher.sh
 	```
-
-The launcher is installed for your user account. You can then open ThreeOS File Manager from the Applications menu.
+You can then open ThreeOS File Manager from the Applications menu.
 
 ## For developers and maintainers
 
