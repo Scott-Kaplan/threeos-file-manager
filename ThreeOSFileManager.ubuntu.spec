@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
+import re
+import subprocess
 
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_dynamic_libs
@@ -14,6 +16,15 @@ hiddenimports = []
 datas += collect_data_files('PySide6')
 binaries += collect_dynamic_libs('PySide6')
 hiddenimports += collect_submodules('PySide6')
+ldconfig_output = subprocess.check_output(['ldconfig', '-p'], text=True)
+xcb_cursor_libraries = re.findall(
+    r'^\s*libxcb-cursor\.so\.0\s+.*=>\s*(\S+)\s*$',
+    ldconfig_output,
+    re.MULTILINE,
+)
+if not xcb_cursor_libraries:
+    raise RuntimeError('libxcb-cursor.so.0 is required to build the Ubuntu bundle')
+binaries.append((xcb_cursor_libraries[0], '.'))
 datas += [
     (str(ROOT / 'packaging' / 'ubuntu' / 'install_launcher.sh'), '.'),
     (str(ROOT / 'resources' / 'icon.ico'), '.'),

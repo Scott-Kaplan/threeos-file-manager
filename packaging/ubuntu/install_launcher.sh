@@ -18,12 +18,6 @@ if [[ ! -x "$APP_BIN" ]]; then
     exit 1
 fi
 
-if ! command -v ldconfig >/dev/null 2>&1 || ! ldconfig -p 2>/dev/null | grep -F 'libxcb-cursor.so.0' >/dev/null; then
-    echo "Error: Qt's X11 backend requires the libxcb-cursor0 runtime package."
-    echo "Install it with: sudo apt install libxcb-cursor0"
-    exit 1
-fi
-
 ICON_PATH="$PNG_ICON"
 if [[ ! -f "$ICON_PATH" ]]; then
     ALT_PNG="$APP_DIR/_internal/icon.png"
