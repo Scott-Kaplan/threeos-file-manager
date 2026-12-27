@@ -1,7 +1,7 @@
 # Documentation Index
 
 > [!WARNING]
-> **WORK IN PROGRESS: THIS APPLICATION IS INCOMPLETE AND IS NOT READY FOR REAL-WORLD USE.** This repository is temporarily public for testing. Do not install or rely on this application. Features may be missing, incomplete, or changed without notice.
+> **WORK IN PROGRESS: THIS APPLICATION IS INCOMPLETE AND IS NOT READY FOR REAL-WORLD USE.** Features may be missing, incomplete, or changed without notice.
 
 This folder is organized into two areas:
 
